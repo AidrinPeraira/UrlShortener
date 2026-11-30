@@ -94,6 +94,7 @@ Here is the math that determines the size and scale of the system that we are pl
 - Assume each user creates on average 2 URLs per week. That is 8 URLs per month.
 - Assume all URLs are stored permanently for active accounts. Can see stats.
 - Assume the platform is going to run for 5 years initially
+- Short code length = 7 characters (Base62)
 
 > [!info]
 > The above numbers have been determined based on the number of users served by the existing service "bit.ly"
@@ -110,6 +111,17 @@ Monthly Reads = 44,000,000 * 100 = 4,400,000,000 reads/month
 Daily Reads = 4,400,000,000 / 30 = 146,666,667 reads/day
 Reads per Second = 146,666,667 / 86,400 = ~1,698 reads/second
 
+###### **Short Code Length**
+
+Short code length = 7 characters (Base62)
+Possible unique codes = 62^7 = 3,521,614,606,208 (~3.5 trillion)
+Required codes over 5 years = 2,640,000,000 (~2.64 billion)
+
+> [!NOTE]
+> 7 characters provides over 1,000x more than our 5-year requirement.
+> This eliminates collision concerns and leaves room for growth well beyond
+> the initial 5-year horizon.
+
 ###### **Storage Estimates**
 
 **Record Size Estimates:**
@@ -117,34 +129,34 @@ Reads per Second = 146,666,667 / 86,400 = ~1,698 reads/second
 Assuming a system lifetime of 5 years.
 
 USERS table (per row):
-  UUID id            = 16 bytes
-  name               = 50 bytes (avg)
-  email              = 50 bytes (avg)
-  password_hash      = 60 bytes (bcrypt)
-  account_status     = 10 bytes
-  is_verified        = 1 byte
-  created_at         = 8 bytes
-  updated_at         = 8 bytes
-  Total per user     = ~203 bytes
+UUID id = 16 bytes
+name = 50 bytes (avg)
+email = 50 bytes (avg)
+password_hash = 60 bytes (bcrypt)
+account_status = 10 bytes
+is_verified = 1 byte
+created_at = 8 bytes
+updated_at = 8 bytes
+Total per user = ~203 bytes
 
 LINKS table (per row):
-  BIGINT id          = 8 bytes
-  UUID user_id       = 16 bytes
-  long_url           = 80 bytes (assumed avg)
-  short_code         = 7 bytes
-  status             = 10 bytes
-  created_at         = 8 bytes
-  expires_at         = 8 bytes
-  Total per link     = ~137 bytes
+BIGINT id = 8 bytes
+UUID user_id = 16 bytes
+long_url = 80 bytes (assumed avg)
+short_code = 7 bytes
+status = 10 bytes
+created_at = 8 bytes
+expires_at = 8 bytes
+Total per link = ~137 bytes
 
 STATS table (per row):
-  BIGINT id          = 8 bytes
-  BIGINT link_id     = 8 bytes
-  clicked_at         = 8 bytes
-  referrer           = 100 bytes (avg)
-  user_agent         = 100 bytes (avg)
-  ip_address         = 45 bytes (IPv6 max)
-  Total per stat     = ~269 bytes
+BIGINT id = 8 bytes
+BIGINT link_id = 8 bytes
+clicked_at = 8 bytes
+referrer = 100 bytes (avg)
+user_agent = 100 bytes (avg)
+ip_address = 45 bytes (IPv6 max)
+Total per stat = ~269 bytes
 
 **Total Storage over 5 years:**
 
@@ -156,7 +168,7 @@ Stats Storage = 264,000,000,000 * 269 bytes = ~71 TB 🚩
 
 Users Storage = 5,500,000 * 203 bytes = ~1.1 GB (negligible)
 
-Total Storage = ~361.7 GB + ~71 TB + ~1.1 GB = ~71.4 TB
+Total Storage = 361.7 GB + 71 TB + 1.1 GB = approx 71.4 TB
 
 > [!NOTE]
 > The Stats table dominates storage. In practice, stats would be aggregated
@@ -165,7 +177,53 @@ Total Storage = ~361.7 GB + ~71 TB + ~1.1 GB = ~71.4 TB
 
 ###### **Bandwidth Estimates**
 
+Now we need an aproximate estimate for bandwidth usage. We calcualte the use for the primary endpoints that create the shortened URL and the one that redirects the shortened URL to the long URL.
+
+**Request Size**
+
+- Shorten (write):
+  Average HTTP Request Size = 2 KB
+  Average Request Payload Size = userId + long url = 16 Bytes + 80 Bytes
+  Average Response Payload Size = short url + success boolean + message = (10 Byutes + 7 Bytes) + 12 Bytes + 100 Bytes
+  Average HTTP Response Size = 2 KB
+
+  Assume total to be approximatly 4KB (negleting the minor numbers. We don't have any heavy data)
+
+- Redirect (read):
+  Average HTTP Request Size = 2 KB
+  Average Response Payload Size = 0 (we get meta data from request headers)
+  Average Response Payload SIze = 0 (no body. only redirect)
+  Average HTTP Response Size = 2 KB
+
+  Assume total to be approximatly 4KB (negleting the minor numbers. We don't have any heavy data)
+
+- Bandwidth
+  - Write Bandwidth = 4 KB * 17 writes/sec = 68 KB/s
+  - Read Bandwidth = 4 KB * 1,698 reads/sec = 6,792 KB/s = ~6.6 MB/s
+  - Total Bandwidth = approx 6.7 MB/s = approx 53.6 Mbps
+
+> [!NOTE]
+> A standard server NIC (Network Interface Card) handles 1 Gbps. At ~54 Mbps we are using about 5% of
+> a single network connection — network bandwidth is not a bottleneck.
+> However, at 6.7 MB/s this translates to 17 TB/month of data transfer,
+> which is a real cloud egress cost to budget for.
+
 ###### **Cache Estimates**
+
+We cache the short code → long URL mapping to reduce database reads.
+Cache strategy: LRU (Least Recently Used) with a 24-hour TTL.
+Assume 20% of URLs account for 80% of read traffic.
+
+Cache entry size = short code (7 bytes) + long URL (80 bytes) = 87 bytes per entry
+
+Monthly Links = 44,000,000
+Hot set (20%) = 44,000,000 * 0.20 = 8,800,000 entries
+
+Cache Memory = 8,800,000 * 87 bytes = ~766 MB
+
+> [!NOTE]
+> Most links go cold within weeks, so caching 20% of a single month's links
+> is a realistic estimate. ~766 MB fits comfortably in a single Redis instance.
 
 #### Codebase Architecture:
 
