@@ -7,6 +7,8 @@
    - [Core Objectives](#core-objectives)
 2. [Architecture](#architecture)
    - [System Architecture](#system-architecture)
+     - [Working Principle](#working-principle)
+     - [Back of Envelop Analysis](#back-of-envelop-analysis)
    - [Codebase Architecture](#codebase-architecture)
    - [Agent Architecture](#agent-architecture)
 3. [Development Guidelines](#development-guidelines)
@@ -224,6 +226,101 @@ Cache Memory = 8,800,000 * 87 bytes = ~766 MB
 > [!NOTE]
 > Most links go cold within weeks, so caching 20% of a single month's links
 > is a realistic estimate. ~766 MB fits comfortably in a single Redis instance.
+
+##### High Level Design:
+
+Based on the above estimations here are the things we should incorporate into the system to ensure it functions according to our requirements.
+
+- We have 1698 + 17 = 1715 req/sec as per our estimates. Since that stack we are planning to use is NestJS, for the backend, we can safely assume theat a single instance can handle the entire load. A single NestJS server can handle 10,000 requests per second. This should be sufficient to handle any 3x to 5x spike in the usage also.
+
+[NestJs Benchmark Data Source](https://encore.dev/articles/nestjs-vs-express#:~:text=option%20worth%20knowing-,Express%20is%20the%20most%2Dused%20Node.js%20framework%20ever%20written.%20It%27s,Performance,-Both%20frameworks%20are)
+
+- The type of data that we have is mostly having a fixed schema. The data is inherently relational. Any SQL DB should suffice. Lets decide on Postgress. A quick comparision does lean towards using postgress. (Primary reason is the support for Time Series segementation)
+
+- Next crucial part of the the system taht needs attention is how the stats for each click on the link is stored. This needs ~ 71 TB of space. Since we plan to store the stats for as long as the user is active (assuming it is for the 5 years we have planned) we need to use a database specificaly optimised for data spread across time intervals. aka **Time Series Database** (Prometheus is a good example. But is used primarily for observability)
+  - Examples: InfluxDB, TimescaleDB, QuestDB etc
+    Lets use TimescaleDB extension along with the postgress DB. This removes the need for a sperate DB provider initially.
+
+- Read heavy operations for the service needs caching. The NestJS service can handle the request load, but running Redis for caching as an internal process will lose any data on failure or crashes. Lets set up Redis as an independnetn instance.
+
+- CDN level caching is an option that we are going to avoid. It will render the stats module useless as our service will never get a hit. It can be done, but the complexity is not warrented at this stage.
+
+- The backend is going to sit behind a Load balancer. Depending on the platform for hosting we can wither use the Cloud's Loadbalencer or nginx.
+
+- Link Invalidation runs as a scheduled job (`@nestjs/schedule`) within the single NestJS instance. No race conditions since there's only one instance.
+
+- Authentication supports both OAuth (Google/GitHub) and email-password signup. Implemented using `@nestjs/jwt` + `@nestjs/passport` — no external auth service needed. Redis handles token blacklisting for logout.
+
+- Asyncronous updates for status updates on each redirect. An outbox pattern defeates the purpose. We shall use BullMQ coupled with existing Redis instance to handle stats updates. Internal worker process can consume the events in batches.
+
+```mermaid
+graph TB
+    User([User / Browser])
+    OAuth([OAuth Providers<br/>Google / GitHub])
+
+    subgraph LB[Load Balancer / Reverse Proxy]
+        Nginx[Nginx / Cloud LB<br/>SSL Termination]
+    end
+
+    subgraph App[NestJS Server]
+        subgraph AuthMod[Auth Module]
+            Auth[Passport + JWT<br/>OAuth + Email/Password]
+        end
+        subgraph WriteMod[Write Module]
+            Shorten[Shorten URL<br/>Generate Short Code]
+        end
+        subgraph ReadMod[Read Module]
+            Redirect[Resolve + Redirect]
+        end
+        subgraph JobsMod[Scheduled Jobs Module]
+            StatsProducer[Stats Producer<br/>BullMQ Enqueue]
+            StatsWorker[Stats Worker<br/>BullMQ Consumer<br/>Batch Insert]
+            Scheduler[Link Invalidation<br/>Cron Job]
+        end
+    end
+
+    subgraph Redis[Redis Instance]
+        Cache[(URL Cache<br/>LRU + 24h TTL<br/>~766 MB)]
+        Queue[(BullMQ Queue<br/>Click Events)]
+        TokenBL[(Token Blacklist<br/>JWT Logout)]
+    end
+
+    subgraph DB[PostgreSQL]
+        Tables[(Users + Links<br/>Relational Tables)]
+        TimescaleDB[(Stats<br/>TimescaleDB Hypertable)]
+    end
+
+    User -->|HTTPS| Nginx
+    Nginx --> App
+    OAuth <-->|OAuth Flow| Auth
+
+    Shorten -->|Write Link| Tables
+    Redirect -->|Cache Hit| Cache
+    Redirect -->|Cache Miss| Tables
+    Redirect -->|Set Cache| Cache
+    Redirect -->|Click Event| StatsProducer
+
+    StatsProducer -->|Enqueue| Queue
+    Queue -->|Dequeue| StatsWorker
+    StatsWorker -->|Batch Insert| TimescaleDB
+
+    Auth -->|Verify / Blacklist| TokenBL
+    Auth -->|User CRUD| Tables
+
+    Scheduler -->|Expire Links| Tables
+
+    style LB fill:#f0f4ff,stroke:#4a6fa5
+    style App fill:#f0fff0,stroke:#4a9a5b
+    style Redis fill:#fff5f5,stroke:#c0392b
+    style DB fill:#fffdf0,stroke:#d4a017
+```
+
+**Flow Summary:**
+
+1. **Auth Module:** Passport handles OAuth + email/password → JWT issued → Redis for token blacklisting
+2. **Write Module:** User → LB → Auth → Shorten URL → Write to Postgres → Return short code
+3. **Read Module:** User → LB → Redirect → Check Redis Cache → (miss) Query Postgres → Set Cache → 301 Redirect → Enqueue click event to BullMQ
+4. **Scheduled Jobs Module:** BullMQ Worker batch-inserts stats into TimescaleDB + Cron job invalidates expired links
 
 #### Codebase Architecture:
 
