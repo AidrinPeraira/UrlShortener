@@ -253,67 +253,7 @@ Based on the above estimations here are the things we should incorporate into th
 
 - Asyncronous updates for status updates on each redirect. An outbox pattern defeates the purpose. We shall use BullMQ coupled with existing Redis instance to handle stats updates. Internal worker process can consume the events in batches.
 
-```mermaid
-graph TB
-    User([User / Browser])
-    OAuth([OAuth Providers<br/>Google / GitHub])
-
-    subgraph LB[Load Balancer / Reverse Proxy]
-        Nginx[Nginx / Cloud LB<br/>SSL Termination]
-    end
-
-    subgraph App[NestJS Server]
-        subgraph AuthMod[Auth Module]
-            Auth[Passport + JWT<br/>OAuth + Email/Password]
-        end
-        subgraph WriteMod[Write Module]
-            Shorten[Shorten URL<br/>Generate Short Code]
-        end
-        subgraph ReadMod[Read Module]
-            Redirect[Resolve + Redirect]
-        end
-        subgraph JobsMod[Scheduled Jobs Module]
-            StatsProducer[Stats Producer<br/>BullMQ Enqueue]
-            StatsWorker[Stats Worker<br/>BullMQ Consumer<br/>Batch Insert]
-            Scheduler[Link Invalidation<br/>Cron Job]
-        end
-    end
-
-    subgraph Redis[Redis Instance]
-        Cache[(URL Cache<br/>LRU + 24h TTL<br/>~766 MB)]
-        Queue[(BullMQ Queue<br/>Click Events)]
-        TokenBL[(Token Blacklist<br/>JWT Logout)]
-    end
-
-    subgraph DB[PostgreSQL]
-        Tables[(Users + Links<br/>Relational Tables)]
-        TimescaleDB[(Stats<br/>TimescaleDB Hypertable)]
-    end
-
-    User -->|HTTPS| Nginx
-    Nginx --> App
-    OAuth <-->|OAuth Flow| Auth
-
-    Shorten -->|Write Link| Tables
-    Redirect -->|Cache Hit| Cache
-    Redirect -->|Cache Miss| Tables
-    Redirect -->|Set Cache| Cache
-    Redirect -->|Click Event| StatsProducer
-
-    StatsProducer -->|Enqueue| Queue
-    Queue -->|Dequeue| StatsWorker
-    StatsWorker -->|Batch Insert| TimescaleDB
-
-    Auth -->|Verify / Blacklist| TokenBL
-    Auth -->|User CRUD| Tables
-
-    Scheduler -->|Expire Links| Tables
-
-    style LB fill:#f0f4ff,stroke:#4a6fa5
-    style App fill:#f0fff0,stroke:#4a9a5b
-    style Redis fill:#fff5f5,stroke:#c0392b
-    style DB fill:#fffdf0,stroke:#d4a017
-```
+![System Design](docs/SystemDesign.svg)
 
 **Flow Summary:**
 
