@@ -18,6 +18,20 @@ Use **pnpm** exclusively. Do not use npm or yarn.
 
 Always confirm with the user before making changes — including file edits, installs, and shell commands. This applies even in auto mode. A brief "should I go ahead?" is enough; a detailed plan is not required unless the task is complex.
 
+## Design References
+
+When implementing a feature or making architectural decisions, consult these docs as needed:
+
+- `docs/problem-statement.md` — Project objectives and requirements. Check when unsure whether a feature is in scope.
+- `docs/system-architecture.md` — Capacity estimates, caching strategy, high-level design. Check when making infrastructure or scaling decisions.
+- `docs/api-endpoints.md` — Full endpoint list with request/response shapes. Check when implementing or modifying any controller/route.
+- `docs/database-design.md` — ERD, table definitions, indexes, enums, Redis keys. Check when writing entities, migrations, or queries.
+- `docs/codebase-architecture.md` — Tech choices, project structure, clean architecture layers. Check when adding new modules or restructuring code.
+
+## Module Resolution
+
+All packages use `moduleResolution: "nodenext"` and `module: "nodenext"` — except the client app code (`tsconfig.app.json`), which uses `bundler` because Vite handles resolution. The shared package must use `nodenext` so its declarations are compatible with the server (which runs on Node with no bundler). All relative imports in `server/` and `shared/` must use `.js` extensions.
+
 ## Working in the Monorepo
 
 Run commands from within each package directory, or from the root using `pnpm --filter <package>` (e.g., `pnpm --filter server dev`).
