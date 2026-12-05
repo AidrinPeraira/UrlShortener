@@ -5,3 +5,4 @@ CDN Caching
 DB Partitioning
 Horizontal Scaling
 String Cleaning
+materialised views?

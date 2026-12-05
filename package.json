@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev:ui": "pnpm -F @url-shortener/client run dev"
+    "ui:dev": "pnpm -F @url-shortener/client run dev",
+    "server:dev": "pnpm -F @url-shortener/server run start:dev"
   },
   "keywords": [],
   "author": "",

@@ -33,5 +33,7 @@ A full-stack, authenticated URL shortening web application. Registered users can
 
 - [Problem Statement](docs/problem-statement.md) — Project objectives and requirements
 - [System Architecture](docs/system-architecture.md) — Working principle, capacity estimates, and high-level design
+- [API Endpoints](docs/api-endpoints.md) — Complete endpoint reference with request/response shapes
+- [Database Design](docs/database-design.md) — ERD, table definitions, indexes, and Redis keys
 - [Codebase Architecture](docs/codebase-architecture.md) — Tech choices, project structure, and clean architecture layers
 - [Agent Architecture](docs/agent-architecture.md) — Claude Code configuration and skills setup
