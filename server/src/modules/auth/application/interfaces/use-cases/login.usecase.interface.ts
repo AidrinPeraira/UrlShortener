@@ -1,4 +1,4 @@
-import type { LoginInput, LoginOutput } from '../../dtos/login.dto.js';
+import type { LoginInput, LoginOutput } from '@url-shortener/shared';
 
 /**
  * Abstract contract for the login use case.

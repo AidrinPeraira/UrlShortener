@@ -1,4 +1,4 @@
-import { ResendOtpInput } from '../../dtos/resend-otp.dto.js';
+import type { ResendOtpInput } from '@url-shortener/shared';
 
 /**
  * Resends the OTP verification email. Rate-limited.

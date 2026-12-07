@@ -1,4 +1,4 @@
-import type { ForgotPasswordInput } from '../../dtos/forgot-password.dto.js';
+import type { ForgotPasswordInput } from '@url-shortener/shared';
 
 /**
  * Abstract contract for the forgot-password use case.

@@ -1,4 +1,4 @@
-import type { ResetPasswordInput } from '../../dtos/reset-password.dto.js';
+import type { ResetPasswordInput } from '@url-shortener/shared';
 
 /**
  * Abstract contract for the reset-password use case.

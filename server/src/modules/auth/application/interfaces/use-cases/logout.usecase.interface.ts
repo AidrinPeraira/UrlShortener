@@ -1,4 +1,4 @@
-import type { LogoutInput } from '../../dtos/logout.dto.js';
+import type { LogoutInput } from '@url-shortener/shared';
 
 /**
  * Abstract contract for the logout use case.

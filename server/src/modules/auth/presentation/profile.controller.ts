@@ -1,9 +1,8 @@
 import { Controller, Get, HttpCode, HttpStatus } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
-import { ok, type ApiResponse } from '@url-shortener/shared';
+import { ok, type ApiResponse, type ProfileOutput } from '@url-shortener/shared';
 
 import { IGetProfileUseCase } from '../application/interfaces/use-cases/get-profile.usecase.interface.js';
-import type { ProfileOutput } from '../application/dtos/profile.dto.js';
 
 /**
  * Handles user profile endpoints.

@@ -1,6 +1,28 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
-import { ok, type ApiResponse } from '@url-shortener/shared';
+import {
+  ok,
+  type ApiResponse,
+  type LoginOutput,
+  type TokenPair,
+  type SignupInput,
+  type VerifyOtpInput,
+  type ResendOtpInput,
+  type LoginInput,
+  type ForgotPasswordInput,
+  type ResetPasswordInput,
+  type LogoutInput,
+  type RefreshTokenInput,
+  signupSchema,
+  verifyOtpSchema,
+  resendOtpSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  logoutSchema,
+  changePasswordSchema,
+  refreshTokenSchema,
+} from '@url-shortener/shared';
 
 import { ISignupUseCase } from '../application/interfaces/use-cases/signup.usecase.interface.js';
 import { IVerifyOtpUseCase } from '../application/interfaces/use-cases/verify-otp.usecase.interface.js';
@@ -11,25 +33,6 @@ import { IResetPasswordUseCase } from '../application/interfaces/use-cases/reset
 import { ILogoutUseCase } from '../application/interfaces/use-cases/logout.usecase.interface.js';
 import { IChangePasswordUseCase } from '../application/interfaces/use-cases/change-password.usecase.interface.js';
 import { IRefreshTokenUseCase } from '../application/interfaces/use-cases/refresh-token.usecase.interface.js';
-import type { SignupInput } from '../application/dtos/signup.dto.js';
-import type { VerifyOtpInput } from '../application/dtos/verify-otp.dto.js';
-import type { ResendOtpInput } from '../application/dtos/resend-otp.dto.js';
-import type { LoginInput, LoginOutput } from '../application/dtos/login.dto.js';
-import type { ForgotPasswordInput } from '../application/dtos/forgot-password.dto.js';
-import type { ResetPasswordInput } from '../application/dtos/reset-password.dto.js';
-import type { LogoutInput } from '../application/dtos/logout.dto.js';
-import type { ChangePasswordInput } from '../application/dtos/change-password.dto.js';
-import type { RefreshTokenInput } from '../application/dtos/refresh-token.dto.js';
-import type { TokenPair } from '../application/interfaces/ports/token-service.interface.js';
-import { signupSchema } from './schemas/signup.schema.js';
-import { verifyOtpSchema } from './schemas/verify-otp.schema.js';
-import { resendOtpSchema } from './schemas/resend-otp.schema.js';
-import { loginSchema } from './schemas/login.schema.js';
-import { forgotPasswordSchema } from './schemas/forgot-password.schema.js';
-import { resetPasswordSchema } from './schemas/reset-password.schema.js';
-import { logoutSchema } from './schemas/logout.schema.js';
-import { changePasswordSchema } from './schemas/change-password.schema.js';
-import { refreshTokenSchema } from './schemas/refresh-token.schema.js';
 
 /**
  * Handles authentication endpoints for local email/password auth.

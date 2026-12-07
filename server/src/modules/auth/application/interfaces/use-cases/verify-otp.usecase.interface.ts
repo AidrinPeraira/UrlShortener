@@ -1,4 +1,4 @@
-import { VerifyOtpInput } from '../../dtos/verify-otp.dto.js';
+import type { VerifyOtpInput } from '@url-shortener/shared';
 
 /**
  * Verifies a user's email address using the OTP sent after signup.

@@ -5,7 +5,7 @@ import { IUserRepository } from '../interfaces/repositories/user-repository.inte
 import { IHasherService } from '../interfaces/ports/hasher.interface.js';
 import { IVerificationTokenRepository } from '../interfaces/ports/verification-token-repository.interface.js';
 import { IResetPasswordUseCase } from '../interfaces/use-cases/reset-password.usecase.interface.js';
-import type { ResetPasswordInput } from '../dtos/reset-password.dto.js';
+import type { ResetPasswordInput } from '@url-shortener/shared';
 
 /**
  * Validates a password reset token and updates the user's password.

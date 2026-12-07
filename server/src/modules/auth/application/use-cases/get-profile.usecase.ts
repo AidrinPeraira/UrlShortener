@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { IGetProfileUseCase } from '../interfaces/use-cases/get-profile.usecase.interface.js';
 import { IUserRepository } from '../interfaces/repositories/user-repository.interface.js';
-import type { ProfileOutput } from '../dtos/profile.dto.js';
+import type { ProfileOutput } from '@url-shortener/shared';
 
 /**
  * Retrieves the authenticated user's profile from the database.

@@ -11,7 +11,19 @@ import {
   Query,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
-import { ok, type ApiResponse, type LinkStatus } from '@url-shortener/shared';
+import {
+  ok,
+  type ApiResponse,
+  type LinkStatus,
+  type CreateLinkOutput,
+  type GetLinksOutput,
+  type LinkDetailOutput,
+  type UpdateLinkStatusOutput,
+  createLinkSchema,
+  getLinksSchema,
+  getLinkByIdQuerySchema,
+  linkIdSchema,
+} from '@url-shortener/shared';
 
 import { ICreateLinkUseCase } from '../application/interfaces/use-cases/create-link.usecase.interface.js';
 import { IGetLinksUseCase } from '../application/interfaces/use-cases/get-links.usecase.interface.js';
@@ -19,14 +31,6 @@ import { IGetLinkByIdUseCase } from '../application/interfaces/use-cases/get-lin
 import { IActivateLinkUseCase } from '../application/interfaces/use-cases/activate-link.usecase.interface.js';
 import { IDeactivateLinkUseCase } from '../application/interfaces/use-cases/deactivate-link.usecase.interface.js';
 import { IDeleteLinkUseCase } from '../application/interfaces/use-cases/delete-link.usecase.interface.js';
-import type { CreateLinkOutput } from '../application/dtos/create-link.dto.js';
-import type { GetLinksOutput } from '../application/dtos/get-links.dto.js';
-import type { LinkDetailOutput } from '../application/dtos/get-link-by-id.dto.js';
-import type { UpdateLinkStatusOutput } from '../application/dtos/update-link-status.dto.js';
-import { createLinkSchema } from './schemas/create-link.schema.js';
-import { getLinksSchema } from './schemas/get-links.schema.js';
-import { getLinkByIdQuerySchema } from './schemas/get-link-by-id.schema.js';
-import { linkIdSchema } from './schemas/link-id.schema.js';
 
 /**
  * Handles URL shortening CRUD endpoints.
@@ -86,7 +90,7 @@ export class UrlController {
   async getById(
     @CurrentUser('id') userId: string,
     @Param('id', { schema: linkIdSchema }) id: string,
-    @Query({ schema: getLinkByIdQuerySchema }) query: { from?: string; to?: string; granularity?: 'day' | 'hour' },
+    @Query({ schema: getLinkByIdQuerySchema }) query: { from?: string; to?: string; granularity: 'day' | 'hour' },
   ): Promise<ApiResponse<LinkDetailOutput>> {
     const result = await this.getLinkByIdUseCase.execute({ id, userId, ...query });
     return ok('Link retrieved successfully', result);

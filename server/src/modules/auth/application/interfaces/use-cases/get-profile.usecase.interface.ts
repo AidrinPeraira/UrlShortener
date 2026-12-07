@@ -1,4 +1,4 @@
-import type { ProfileOutput } from '../../dtos/profile.dto.js';
+import type { ProfileOutput } from '@url-shortener/shared';
 
 /**
  * Contract for retrieving the authenticated user's profile.

@@ -7,7 +7,7 @@ import { IHasherService } from '../interfaces/ports/hasher.interface.js';
 import { IVerificationTokenRepository } from '../interfaces/ports/verification-token-repository.interface.js';
 import { IMailerService } from '../interfaces/ports/mailer.interface.js';
 import { IForgotPasswordUseCase } from '../interfaces/use-cases/forgot-password.usecase.interface.js';
-import type { ForgotPasswordInput } from '../dtos/forgot-password.dto.js';
+import type { ForgotPasswordInput } from '@url-shortener/shared';
 
 const TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 

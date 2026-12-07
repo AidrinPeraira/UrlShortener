@@ -61,16 +61,7 @@ src/
         │   │       ├── resend-otp.usecase.interface.ts              # IResendOtpUseCase
         │   │       └── get-profile.usecase.interface.ts             # IGetProfileUseCase
         │   ├── dtos/
-        │   │   ├── change-password.dto.ts       # ChangePasswordInput
-        │   │   ├── forgot-password.dto.ts       # ForgotPasswordInput
-        │   │   ├── login.dto.ts                 # LoginInput, LoginOutput
-        │   │   ├── logout.dto.ts                # LogoutInput
-        │   │   ├── refresh-token.dto.ts         # RefreshTokenInput
-        │   │   ├── reset-password.dto.ts        # ResetPasswordInput
-        │   │   ├── signup.dto.ts                # SignupInput
-        │   │   ├── verify-otp.dto.ts            # VerifyOtpInput
-        │   │   ├── resend-otp.dto.ts            # ResendOtpInput
-        │   │   └── profile.dto.ts               # ProfileOutput
+        │   │   └── change-password.dto.ts       # ChangePasswordInput (extends shared ChangePasswordInput + userId)
         │   └── use-cases/
         │       ├── change-password.usecase.ts   # ChangePasswordUseCase — verify current, update password
         │       ├── forgot-password.usecase.ts   # ForgotPasswordUseCase — generate reset token, send email
@@ -83,19 +74,9 @@ src/
         │       ├── resend-otp.usecase.ts        # ResendOtpUseCase — regenerate and resend OTP
         │       └── get-profile.usecase.ts       # GetProfileUseCase — retrieve authenticated user's profile
         │
-        ├── presentation/             # HTTP layer — controllers, Zod request schemas
+        ├── presentation/             # HTTP layer — controllers (Zod schemas are in @url-shortener/shared)
         │   ├── auth.controller.ts           # AuthController — all local auth endpoints
-        │   ├── profile.controller.ts        # ProfileController — GET /api/users/me
-        │   └── schemas/
-        │       ├── change-password.schema.ts # Zod schema for POST /api/auth/change-password
-        │       ├── forgot-password.schema.ts # Zod schema for POST /api/auth/forgot-password
-        │       ├── login.schema.ts          # Zod schema for POST /api/auth/login
-        │       ├── logout.schema.ts         # Zod schema for POST /api/auth/logout
-        │       ├── refresh-token.schema.ts  # Zod schema for POST /api/auth/refresh
-        │       ├── reset-password.schema.ts # Zod schema for POST /api/auth/reset-password
-        │       ├── signup.schema.ts         # Zod schema for POST /api/auth/signup
-        │       ├── verify-otp.schema.ts     # Zod schema for POST /api/auth/verify-otp
-        │       └── resend-otp.schema.ts     # Zod schema for POST /api/auth/resend-otp
+        │   └── profile.controller.ts        # ProfileController — GET /api/users/me
         │
         └── infrastructure/          # External system implementations
             ├── adapters/
@@ -162,11 +143,11 @@ src/
         │   │       ├── deactivate-link.usecase.interface.ts # IDeactivateLinkUseCase
         │   │       └── delete-link.usecase.interface.ts     # IDeleteLinkUseCase
         │   ├── dtos/
-        │   │   ├── create-link.dto.ts       # CreateLinkInput, CreateLinkOutput
-        │   │   ├── get-links.dto.ts         # GetLinksInput, GetLinksOutput, LinkItemOutput
-        │   │   ├── get-link-by-id.dto.ts    # GetLinkByIdInput, LinkDetailOutput
-        │   │   ├── update-link-status.dto.ts # UpdateLinkStatusInput, UpdateLinkStatusOutput
-        │   │   └── delete-link.dto.ts       # DeleteLinkInput
+        │   │   ├── create-link.dto.ts       # CreateLinkInput (extends shared + userId); re-exports CreateLinkOutput
+        │   │   ├── get-links.dto.ts         # GetLinksInput (extends shared + userId); re-exports GetLinksOutput, LinkItemOutput
+        │   │   ├── get-link-by-id.dto.ts    # GetLinkByIdInput (extends shared + id, userId); re-exports LinkDetailOutput
+        │   │   ├── update-link-status.dto.ts # UpdateLinkStatusInput (id, userId); re-exports UpdateLinkStatusOutput
+        │   │   └── delete-link.dto.ts       # DeleteLinkInput (id, userId)
         │   └── use-cases/
         │       ├── create-link.usecase.ts       # CreateLinkUseCase — validate URL, persist, return short code
         │       ├── get-links.usecase.ts         # GetLinksUseCase — paginated list with filters
@@ -175,12 +156,8 @@ src/
         │       ├── deactivate-link.usecase.ts   # DeactivateLinkUseCase — stop a link from resolving
         │       └── delete-link.usecase.ts       # DeleteLinkUseCase — soft-delete a link
         │
-        ├── presentation/             # HTTP layer — controllers, Zod request schemas
-        │   ├── url.controller.ts            # UrlController — all URL CRUD endpoints
-        │   └── schemas/
-        │       ├── create-link.schema.ts    # Zod schema for POST /api/urls
-        │       ├── get-links.schema.ts      # Zod schema for GET /api/urls query params
-        │       └── link-id.schema.ts        # Zod schema for :id param validation
+        ├── presentation/             # HTTP layer — controllers (Zod schemas are in @url-shortener/shared)
+        │   └── url.controller.ts            # UrlController — all URL CRUD endpoints
         │
         └── infrastructure/          # External system implementations
             └── persistence/

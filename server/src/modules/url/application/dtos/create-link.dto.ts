@@ -1,15 +1,7 @@
-export interface CreateLinkInput {
-  userId: string;
-  longUrl: string;
-  expiresAt?: string;
-}
+import type { CreateLinkInput as CreateLinkBody } from '@url-shortener/shared';
 
-export interface CreateLinkOutput {
-  id: string;
-  longUrl: string;
-  shortCode: string;
-  shortUrl: string;
-  status: string;
-  createdAt: string;
-  expiresAt: string | null;
+export type { CreateLinkOutput } from '@url-shortener/shared';
+
+export interface CreateLinkInput extends CreateLinkBody {
+  userId: string;
 }

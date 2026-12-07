@@ -3,7 +3,7 @@ import { IUserRepository } from '../interfaces/repositories/user-repository.inte
 import { IHasherService } from '../interfaces/ports/hasher.interface.js';
 import { ITokenService } from '../interfaces/ports/token-service.interface.js';
 import { ILoginUseCase } from '../interfaces/use-cases/login.usecase.interface.js';
-import type { LoginInput, LoginOutput } from '../dtos/login.dto.js';
+import type { LoginInput, LoginOutput } from '@url-shortener/shared';
 
 // Pre-computed bcrypt hash used when no user is found, so bcrypt.compare
 // always runs and the response time doesn't reveal which emails exist.

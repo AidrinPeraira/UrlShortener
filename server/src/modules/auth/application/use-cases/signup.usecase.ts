@@ -9,7 +9,7 @@ import { IHasherService } from '../interfaces/ports/hasher.interface.js';
 import { IVerificationTokenRepository } from '../interfaces/ports/verification-token-repository.interface.js';
 import { IMailerService } from '../interfaces/ports/mailer.interface.js';
 import { ISignupUseCase } from '../interfaces/use-cases/signup.usecase.interface.js';
-import type { SignupInput } from '../dtos/signup.dto.js';
+import type { SignupInput } from '@url-shortener/shared';
 
 const OTP_LENGTH = 6;
 const OTP_TTL_MS = 10 * 60 * 1000;

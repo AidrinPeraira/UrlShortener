@@ -4,7 +4,7 @@ import { IUserRepository } from '../interfaces/repositories/user-repository.inte
 import { IHasherService } from '../interfaces/ports/hasher.interface.js';
 import { IVerificationTokenRepository } from '../interfaces/ports/verification-token-repository.interface.js';
 import { IVerifyOtpUseCase } from '../interfaces/use-cases/verify-otp.usecase.interface.js';
-import type { VerifyOtpInput } from '../dtos/verify-otp.dto.js';
+import type { VerifyOtpInput } from '@url-shortener/shared';
 
 /**
  * Verifies a user's email address using the OTP sent after signup.

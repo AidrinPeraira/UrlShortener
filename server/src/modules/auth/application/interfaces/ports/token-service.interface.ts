@@ -1,11 +1,6 @@
-/**
- * Represents an issued access/refresh token pair.
- */
-export interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-}
+import type { TokenPair } from '@url-shortener/shared';
+
+export type { TokenPair };
 
 /**
  * Abstract contract for issuing, refreshing and revoking auth tokens.

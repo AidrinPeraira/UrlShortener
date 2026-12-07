@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { ITokenService, type TokenPair } from '../interfaces/ports/token-service.interface.js';
+import type { TokenPair, RefreshTokenInput } from '@url-shortener/shared';
+import { ITokenService } from '../interfaces/ports/token-service.interface.js';
 import { IRefreshTokenUseCase } from '../interfaces/use-cases/refresh-token.usecase.interface.js';
-import type { RefreshTokenInput } from '../dtos/refresh-token.dto.js';
 
 /**
  * Exchanges a valid refresh token for a new access/refresh pair (rotation).

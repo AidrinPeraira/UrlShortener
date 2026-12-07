@@ -1,4 +1,4 @@
-import { SignupInput } from '../../dtos/signup.dto.js';
+import type { SignupInput } from '@url-shortener/shared';
 
 /**
  * Registers a new local user and triggers OTP email verification.

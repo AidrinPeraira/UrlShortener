@@ -1,5 +1,4 @@
-import type { TokenPair } from '../ports/token-service.interface.js';
-import type { RefreshTokenInput } from '../../dtos/refresh-token.dto.js';
+import type { TokenPair, RefreshTokenInput } from '@url-shortener/shared';
 
 /**
  * Abstract contract for the refresh-token use case.

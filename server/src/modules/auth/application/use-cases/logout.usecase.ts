@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ITokenService } from '../interfaces/ports/token-service.interface.js';
 import { ILogoutUseCase } from '../interfaces/use-cases/logout.usecase.interface.js';
-import type { LogoutInput } from '../dtos/logout.dto.js';
+import type { LogoutInput } from '@url-shortener/shared';
 
 /**
  * Revokes the user's refresh token on logout.
