@@ -13,12 +13,12 @@ A full-stack, authenticated URL shortening web application. Registered users can
 
 ## Tech Stack
 
-| Layer    | Technology                                  |
-| -------- | ------------------------------------------- |
-| Frontend | React, Vite, Shadcn/ui, Tailwind, Zustand  |
-| Backend  | NestJS, Drizzle ORM, PostgreSQL (Neon)      |
-| Infra    | Redis, BullMQ, JWT, Passport                |
-| Language | TypeScript (end-to-end)                     |
+| Layer    | Technology                                |
+| -------- | ----------------------------------------- |
+| Frontend | React, Vite, Shadcn/ui, Tailwind, Zustand |
+| Backend  | NestJS, Drizzle ORM, PostgreSQL (Neon)    |
+| Infra    | Redis, BullMQ, JWT, Passport              |
+| Language | TypeScript (end-to-end)                   |
 
 ## Project Structure
 
@@ -37,3 +37,5 @@ A full-stack, authenticated URL shortening web application. Registered users can
 - [Database Design](docs/database-design.md) — ERD, table definitions, indexes, and Redis keys
 - [Codebase Architecture](docs/codebase-architecture.md) — Tech choices, project structure, and clean architecture layers
 - [Agent Architecture](docs/agent-architecture.md) — Claude Code configuration and skills setup
+
+---
