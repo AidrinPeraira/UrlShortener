@@ -11,4 +11,5 @@ export interface LinkDetailOutput {
   status: string;
   createdAt: string;
   expiresAt: string | null;
+  totalClicks: number;
 }

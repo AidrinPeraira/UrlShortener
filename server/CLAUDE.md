@@ -187,6 +187,24 @@ src/
                 └── link.repository.ts       # LinkRepository — Drizzle ILinkRepository impl
 ```
 
-> **Note:** Files yet to be created: Google OAuth use cases + controllers, jobs module (BullMQ consumer for click events).
+    ├── jobs/                        # Scheduled tasks and queue consumers
+        │   ├── jobs.module.ts               # JobsModule — wires cron service, processor, repositories
+        │   │
+        │   ├── application/
+        │   │   ├── interfaces/
+        │   │   │   └── repositories/
+        │   │   │       ├── expired-link-repository.interface.ts    # IExpiredLinkRepository — deactivate expired links
+        │   │   │       └── click-event-repository.interface.ts     # IClickEventRepository — batch-insert click events
+        │   │   ├── services/
+        │   │   │   └── expire-links.service.ts      # ExpireLinksService — midnight cron to deactivate expired links
+        │   │   └── processors/
+        │   │       └── click-event.processor.ts     # ClickEventProcessor — BullMQ consumer for click events
+        │   │
+        │   └── infrastructure/
+        │       └── persistence/
+        │           ├── expired-link.repository.ts       # ExpiredLinkRepository — Drizzle impl
+        │           └── click-event.repository.ts        # ClickEventRepository — Drizzle batch-insert impl
+    │
+> **Note:** Files yet to be created: Google OAuth use cases + controllers.
 
 > **Maintenance:** When you create, move, or delete a file under `src/`, update the project structure tree above to reflect the change.

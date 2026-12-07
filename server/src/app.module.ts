@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { BullModule } from '@nestjs/bullmq';
+import { ScheduleModule } from '@nestjs/schedule';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { AppController } from './app.controller.js';
@@ -10,6 +11,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { UrlModule } from './modules/url/url.module.js';
 import { RedirectModule } from './modules/redirect/redirect.module.js';
+import { JobsModule } from './modules/jobs/jobs.module.js';
 
 @Module({
   imports: [
@@ -39,9 +41,11 @@ import { RedirectModule } from './modules/redirect/redirect.module.js';
         },
       }),
     }),
+    ScheduleModule.forRoot(),
     AuthModule,
     UrlModule,
     RedirectModule,
+    JobsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

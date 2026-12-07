@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { ILinkRepository } from './application/interfaces/repositories/link-repository.interface.js';
+import { IClickStatsRepository } from './application/interfaces/repositories/click-stats-repository.interface.js';
 import { ICreateLinkUseCase } from './application/interfaces/use-cases/create-link.usecase.interface.js';
 import { IGetLinksUseCase } from './application/interfaces/use-cases/get-links.usecase.interface.js';
 import { IGetLinkByIdUseCase } from './application/interfaces/use-cases/get-link-by-id.usecase.interface.js';
@@ -9,6 +10,7 @@ import { IDeactivateLinkUseCase } from './application/interfaces/use-cases/deact
 import { IDeleteLinkUseCase } from './application/interfaces/use-cases/delete-link.usecase.interface.js';
 
 import { LinkRepository } from './infrastructure/persistence/link.repository.js';
+import { ClickStatsRepository } from './infrastructure/persistence/click-stats.repository.js';
 import { CreateLinkUseCase } from './application/use-cases/create-link.usecase.js';
 import { GetLinksUseCase } from './application/use-cases/get-links.usecase.js';
 import { GetLinkByIdUseCase } from './application/use-cases/get-link-by-id.usecase.js';
@@ -25,6 +27,7 @@ import { UrlController } from './presentation/url.controller.js';
   controllers: [UrlController],
   providers: [
     { provide: ILinkRepository, useClass: LinkRepository },
+    { provide: IClickStatsRepository, useClass: ClickStatsRepository },
 
     { provide: ICreateLinkUseCase, useClass: CreateLinkUseCase },
     { provide: IGetLinksUseCase, useClass: GetLinksUseCase },
