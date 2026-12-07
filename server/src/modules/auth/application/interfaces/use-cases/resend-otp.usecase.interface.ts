@@ -1,4 +1,4 @@
-import { ResendOtpInput } from '../dtos/resend-otp.dto.js';
+import { ResendOtpInput } from '../../dtos/resend-otp.dto.js';
 
 /**
  * Resends the OTP verification email. Rate-limited.

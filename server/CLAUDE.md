@@ -19,7 +19,7 @@ src/
 ├── app.service.ts                   # Root sample service
 │
 ├── db/
-│   ├── schema.ts                    # Drizzle table definitions (users, enums)
+│   ├── schema.ts                    # Drizzle table definitions (users, verification_tokens, enums)
 │   └── database.ts                  # Database type export for DI
 │
 └── modules/
@@ -27,23 +27,30 @@ src/
         ├── domain/                  # Core business rules — no framework dependencies
         │   ├── entities/
         │   │   └── user.entity.ts   # User domain entity with factory methods
-        │   ├── value-objects/
-        │   │   ├── email.vo.ts      # Validated email address
-        │   │   └── password.vo.ts   # Password strength rules (plain text, pre-hash)
-        │   └── repositories/
-        │       └── user-repository.interface.ts  # IUserRepository — abstract persistence contract
+        │   └── value-objects/
+        │       ├── email.vo.ts      # Validated email address
+        │       └── password.vo.ts   # Password strength rules (plain text, pre-hash)
         │
-        ├── application/             # Use cases and ports — depends only on domain
+        ├── application/             # Use cases, interfaces, DTOs — depends only on domain
+        │   ├── interfaces/
+        │   │   ├── repositories/
+        │   │   │   └── user-repository.interface.ts                 # IUserRepository — abstract persistence contract
+        │   │   ├── ports/
+        │   │   │   ├── hasher.interface.ts                          # IHasherService — abstract password hashing
+        │   │   │   ├── mailer.interface.ts                          # IMailerService — abstract email sending
+        │   │   │   └── verification-token-repository.interface.ts   # IVerificationTokenRepository — token storage
+        │   │   └── use-cases/
+        │   │       ├── signup.usecase.interface.ts                  # ISignupUseCase
+        │   │       ├── verify-otp.usecase.interface.ts              # IVerifyOtpUseCase
+        │   │       └── resend-otp.usecase.interface.ts              # IResendOtpUseCase
         │   ├── dtos/
         │   │   ├── signup.dto.ts                # SignupInput
         │   │   ├── verify-otp.dto.ts            # VerifyOtpInput
         │   │   └── resend-otp.dto.ts            # ResendOtpInput
-        │   ├── ports/
-        │   │   └── hasher.interface.ts              # IHasherService — abstract password hashing contract
         │   └── use-cases/
-        │       ├── signup.usecase.interface.ts       # ISignupUseCase — register a new local user, trigger OTP
-        │       ├── verify-otp.usecase.interface.ts   # IVerifyOtpUseCase — verify email with OTP code
-        │       └── resend-otp.usecase.interface.ts   # IResendOtpUseCase — resend OTP verification email
+        │       ├── signup.usecase.ts            # SignupUseCase — register user, hash password, send OTP
+        │       ├── verify-otp.usecase.ts        # VerifyOtpUseCase — verify OTP, mark email verified
+        │       └── resend-otp.usecase.ts        # ResendOtpUseCase — regenerate and resend OTP
         │
         └── infrastructure/          # External system implementations
             ├── adapters/

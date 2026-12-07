@@ -1,4 +1,4 @@
-import { VerifyOtpInput } from '../dtos/verify-otp.dto.js';
+import { VerifyOtpInput } from '../../dtos/verify-otp.dto.js';
 
 /**
  * Verifies a user's email address using the OTP sent after signup.

@@ -1,4 +1,4 @@
-import { UserEntity } from '../entities/user.entity.js';
+import { UserEntity } from '../../../domain/entities/user.entity.js';
 
 /**
  * Abstract persistence contract for users.
@@ -17,4 +17,10 @@ export abstract class IUserRepository {
    * @param user - The UserEntity to save
    */
   abstract save(user: UserEntity): Promise<void>;
+
+  /**
+   * Marks a user's email as verified.
+   * @param userId - The user's ID
+   */
+  abstract markEmailVerified(userId: string): Promise<void>;
 }

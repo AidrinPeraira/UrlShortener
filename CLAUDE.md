@@ -28,6 +28,10 @@ When implementing a feature or making architectural decisions, consult these doc
 - `docs/database-design.md` — ERD, table definitions, indexes, enums, Redis keys. Check when writing entities, migrations, or queries.
 - `docs/codebase-architecture.md` — Tech choices, project structure, clean architecture layers. Check when adding new modules or restructuring code.
 
+## Shared Enums and Types
+
+Never hardcode string union types (e.g. `'email_verification' | 'password_reset'`) — define them as enums in `shared/src/enums/` and import from `@url-shortener/shared`. If an enum or type is used by both client and server, or could be needed by multiple modules, it belongs in `shared/`. After adding or changing exports in `shared/`, rebuild it with `pnpm --filter shared build`.
+
 ## Module Resolution
 
 All packages use `moduleResolution: "nodenext"` and `module: "nodenext"` — except the client app code (`tsconfig.app.json`), which uses `bundler` because Vite handles resolution. The shared package must use `nodenext` so its declarations are compatible with the server (which runs on Node with no bundler). All relative imports in `server/` and `shared/` must use `.js` extensions.

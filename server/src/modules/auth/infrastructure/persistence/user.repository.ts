@@ -6,7 +6,7 @@ import type { Database } from '../../../../db/database.js';
 import { users } from '../../../../db/schema.js';
 import type { UserRow } from '../../../../db/schema.js';
 import { UserEntity } from '../../domain/entities/user.entity.js';
-import { IUserRepository } from '../../domain/repositories/user-repository.interface.js';
+import { IUserRepository } from '../../application/interfaces/repositories/user-repository.interface.js';
 
 /**
  * Drizzle-backed implementation of {@link IUserRepository}.
@@ -54,6 +54,16 @@ export class UserRepository extends IUserRepository {
       }
       throw error;
     }
+  }
+
+  /**
+   * @param userId - The user's ID to mark as verified
+   */
+  async markEmailVerified(userId: string): Promise<void> {
+    await this.db
+      .update(users)
+      .set({ isVerified: true, updatedAt: new Date() })
+      .where(eq(users.id, userId));
   }
 
   /** Maps a database row to a domain entity. */
