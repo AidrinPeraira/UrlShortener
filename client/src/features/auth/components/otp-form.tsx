@@ -57,7 +57,7 @@ export function OtpForm({ email }: { email: string }) {
           Enter the 6-digit code sent to {email}
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit((d) => verifyMutation.mutate(d))}>
+      <form className="contents" onSubmit={handleSubmit((d) => verifyMutation.mutate(d))}>
         <CardContent>
           <FieldGroup>
             <Field data-invalid={!!errors.otp || undefined}>

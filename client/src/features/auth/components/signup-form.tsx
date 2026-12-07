@@ -52,7 +52,7 @@ export function SignupForm() {
         <CardTitle>Create account</CardTitle>
         <CardDescription>Sign up to start shortening URLs</CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit((d) => mutation.mutate(d))}>
+      <form className="contents" onSubmit={handleSubmit((d) => mutation.mutate(d))}>
         <CardContent>
           <FieldGroup>
             <Field data-invalid={!!errors.name || undefined}>
@@ -91,7 +91,7 @@ export function SignupForm() {
         <CardFooter className="flex flex-col gap-3">
           <Button
             type="submit"
-            className="mt-5 w-full"
+            className="w-full"
             disabled={mutation.isPending}
           >
             {mutation.isPending && <Spinner data-icon="inline-start" />}

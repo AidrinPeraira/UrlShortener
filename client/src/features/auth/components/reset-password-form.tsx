@@ -58,7 +58,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <CardTitle>Reset password</CardTitle>
         <CardDescription>Choose a new password for your account</CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit((d) => mutation.mutate(d))}>
+      <form className="contents" onSubmit={handleSubmit((d) => mutation.mutate(d))}>
         <CardContent>
           <FieldGroup>
             <Field data-invalid={!!errors.newPassword || undefined}>
