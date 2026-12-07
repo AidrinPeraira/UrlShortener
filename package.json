@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "ui:dev": "pnpm -F @url-shortener/client run dev",
-    "server:dev": "pnpm -F @url-shortener/server run start:dev"
+    "ui:build": "pnpm -F @url-shortener/shared build && pnpm -F @url-shortener/client run build",
+    "server:dev": "pnpm -F @url-shortener/server run start:dev",
+    "server:build": "pnpm -F @url-shortener/shared build && pnpm -F @url-shortener/server run build",
+    "server:start": "pnpm -F @url-shortener/server run start:prod"
   },
   "keywords": [],
   "author": "",
