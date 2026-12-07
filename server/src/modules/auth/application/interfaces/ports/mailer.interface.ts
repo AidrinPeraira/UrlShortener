@@ -13,7 +13,7 @@ export abstract class IMailerService {
   /**
    * Sends a password reset email to the user.
    * @param to - Recipient email address
-   * @param token - The plain-text reset token
+   * @param resetUrl - The full password reset URL (includes token as a query param)
    */
-  abstract sendPasswordResetEmail(to: string, token: string): Promise<void>;
+  abstract sendPasswordResetEmail(to: string, resetUrl: string): Promise<void>;
 }

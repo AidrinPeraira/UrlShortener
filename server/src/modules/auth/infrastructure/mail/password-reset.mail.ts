@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Mailable, MailContent, MailRenderContext } from '@nestjs/mail';
 
 interface PasswordResetMailData {
-  token: string;
+  resetUrl: string;
 }
 
 /**
@@ -13,7 +13,7 @@ export class PasswordResetMail implements Mailable<PasswordResetMailData> {
   render(data: PasswordResetMailData, _context: MailRenderContext): MailContent {
     return {
       subject: 'Reset your password',
-      text: `Your password reset token is: ${data.token}. It expires in 10 minutes.`,
+      text: `Click the link below to reset your password. It expires in 1 hour.\n\n${data.resetUrl}`,
     };
   }
 }

@@ -18,6 +18,20 @@ export class UserRepository extends IUserRepository {
   }
 
   /**
+   * @param id - The user's UUID
+   * @returns The matching UserEntity, or `null` if not found
+   */
+  async findById(id: string): Promise<UserEntity | null> {
+    const [row] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+
+    return row ? UserRepository.toDomain(row) : null;
+  }
+
+  /**
    * @param email - The email to search for
    * @returns The matching UserEntity, or `null` if not found
    */
@@ -63,6 +77,17 @@ export class UserRepository extends IUserRepository {
     await this.db
       .update(users)
       .set({ isVerified: true, updatedAt: new Date() })
+      .where(eq(users.id, userId));
+  }
+
+  /**
+   * @param userId - The user's ID
+   * @param passwordHash - The new hashed password
+   */
+  async updatePassword(userId: string, passwordHash: string): Promise<void> {
+    await this.db
+      .update(users)
+      .set({ passwordHash, updatedAt: new Date() })
       .where(eq(users.id, userId));
   }
 

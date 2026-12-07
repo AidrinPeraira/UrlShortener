@@ -28,6 +28,17 @@ export abstract class IVerificationTokenRepository {
   ): Promise<{ tokenHash: string; expiresAt: Date } | null>;
 
   /**
+   * Finds a valid (non-expired) token by its hash and type.
+   * @param tokenHash - The hashed token to look up
+   * @param type - The token type to match
+   * @returns The owning user ID, or `null` if not found or expired
+   */
+  abstract findByTokenHash(
+    tokenHash: string,
+    type: TokenType,
+  ): Promise<{ userId: string } | null>;
+
+  /**
    * Deletes all tokens of a given type for a user (cleanup after verification).
    * @param userId - The user's ID
    * @param type - The token type to delete

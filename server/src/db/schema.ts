@@ -64,3 +64,29 @@ export const verificationTokens = pgTable(
 
 export type VerificationTokenRow = typeof verificationTokens.$inferSelect;
 export type NewVerificationTokenRow = typeof verificationTokens.$inferInsert;
+
+export const refreshTokens = pgTable(
+  'refresh_tokens',
+  {
+    id: varchar({ length: 255 }).primaryKey(),
+    familyId: varchar('family_id', { length: 255 }).notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    familyExpiresAt: timestamp('family_expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    revoked: boolean().notNull().default(false),
+  },
+  (t) => [
+    index('refresh_tokens_family_id_idx').on(t.familyId),
+    index('refresh_tokens_user_id_idx').on(t.userId),
+    index('refresh_tokens_family_expires_at_idx').on(t.familyExpiresAt),
+  ],
+);
+
+export type RefreshTokenRow = typeof refreshTokens.$inferSelect;
+export type NewRefreshTokenRow = typeof refreshTokens.$inferInsert;

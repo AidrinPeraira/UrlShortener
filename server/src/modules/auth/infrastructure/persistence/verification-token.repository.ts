@@ -58,6 +58,30 @@ export class VerificationTokenRepository extends IVerificationTokenRepository {
   }
 
   /**
+   * @param tokenHash - The hashed token to look up
+   * @param type - The token type to match
+   * @returns The owning user ID, or `null` if not found or expired
+   */
+  async findByTokenHash(
+    tokenHash: string,
+    type: TokenType,
+  ): Promise<{ userId: string } | null> {
+    const [row] = await this.db
+      .select({ userId: verificationTokens.userId })
+      .from(verificationTokens)
+      .where(
+        and(
+          eq(verificationTokens.tokenHash, tokenHash),
+          eq(verificationTokens.type, type),
+          gt(verificationTokens.expiresAt, new Date()),
+        ),
+      )
+      .limit(1);
+
+    return row ?? null;
+  }
+
+  /**
    * @param userId - The user's ID
    * @param type - Token type to delete
    */

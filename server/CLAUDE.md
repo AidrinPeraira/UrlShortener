@@ -39,23 +39,48 @@ src/
         │   │   ├── ports/
         │   │   │   ├── hasher.interface.ts                          # IHasherService — abstract password hashing
         │   │   │   ├── mailer.interface.ts                          # IMailerService — abstract email sending
+        │   │   │   ├── token-service.interface.ts                   # ITokenService — abstract token issuing/rotation
         │   │   │   └── verification-token-repository.interface.ts   # IVerificationTokenRepository — token storage
         │   │   └── use-cases/
+        │   │       ├── change-password.usecase.interface.ts          # IChangePasswordUseCase
+        │   │       ├── forgot-password.usecase.interface.ts           # IForgotPasswordUseCase
+        │   │       ├── login.usecase.interface.ts                   # ILoginUseCase
+        │   │       ├── logout.usecase.interface.ts                  # ILogoutUseCase
+        │   │       ├── refresh-token.usecase.interface.ts           # IRefreshTokenUseCase
+        │   │       ├── reset-password.usecase.interface.ts          # IResetPasswordUseCase
         │   │       ├── signup.usecase.interface.ts                  # ISignupUseCase
         │   │       ├── verify-otp.usecase.interface.ts              # IVerifyOtpUseCase
         │   │       └── resend-otp.usecase.interface.ts              # IResendOtpUseCase
         │   ├── dtos/
+        │   │   ├── change-password.dto.ts       # ChangePasswordInput
+        │   │   ├── forgot-password.dto.ts       # ForgotPasswordInput
+        │   │   ├── login.dto.ts                 # LoginInput, LoginOutput
+        │   │   ├── logout.dto.ts                # LogoutInput
+        │   │   ├── refresh-token.dto.ts         # RefreshTokenInput
+        │   │   ├── reset-password.dto.ts        # ResetPasswordInput
         │   │   ├── signup.dto.ts                # SignupInput
         │   │   ├── verify-otp.dto.ts            # VerifyOtpInput
         │   │   └── resend-otp.dto.ts            # ResendOtpInput
         │   └── use-cases/
+        │       ├── change-password.usecase.ts   # ChangePasswordUseCase — verify current, update password
+        │       ├── forgot-password.usecase.ts   # ForgotPasswordUseCase — generate reset token, send email
+        │       ├── login.usecase.ts             # LoginUseCase — verify credentials, issue tokens
+        │       ├── logout.usecase.ts            # LogoutUseCase — revoke refresh token
+        │       ├── refresh-token.usecase.ts     # RefreshTokenUseCase — rotate token pair
+        │       ├── reset-password.usecase.ts    # ResetPasswordUseCase — validate token, update password
         │       ├── signup.usecase.ts            # SignupUseCase — register user, hash password, send OTP
         │       ├── verify-otp.usecase.ts        # VerifyOtpUseCase — verify OTP, mark email verified
         │       └── resend-otp.usecase.ts        # ResendOtpUseCase — regenerate and resend OTP
         │
         ├── presentation/             # HTTP layer — controllers, Zod request schemas
-        │   ├── auth.controller.ts           # AuthController — signup, verify-otp, resend-otp
+        │   ├── auth.controller.ts           # AuthController — all local auth endpoints
         │   └── schemas/
+        │       ├── change-password.schema.ts # Zod schema for POST /api/auth/change-password
+        │       ├── forgot-password.schema.ts # Zod schema for POST /api/auth/forgot-password
+        │       ├── login.schema.ts          # Zod schema for POST /api/auth/login
+        │       ├── logout.schema.ts         # Zod schema for POST /api/auth/logout
+        │       ├── refresh-token.schema.ts  # Zod schema for POST /api/auth/refresh
+        │       ├── reset-password.schema.ts # Zod schema for POST /api/auth/reset-password
         │       ├── signup.schema.ts         # Zod schema for POST /api/auth/signup
         │       ├── verify-otp.schema.ts     # Zod schema for POST /api/auth/verify-otp
         │       └── resend-otp.schema.ts     # Zod schema for POST /api/auth/resend-otp
@@ -63,15 +88,19 @@ src/
         └── infrastructure/          # External system implementations
             ├── adapters/
             │   ├── hasher.service.ts            # HasherService — bcrypt + SHA-256 IHasherService impl
-            │   └── mailer.service.ts            # MailerService — @nestjs/mail IMailerService adapter
+            │   ├── mailer.service.ts            # MailerService — @nestjs/mail IMailerService adapter
+            │   └── token.service.ts             # TokenServiceAdapter — @nestjs/authentication ITokenService adapter
+            ├── providers/
+            │   └── jwt-bearer.provider.ts       # JwtAuth — validates JWT access tokens on requests
             ├── mail/
             │   ├── verification.mail.ts         # VerificationMail — OTP email Mailable
             │   └── password-reset.mail.ts       # PasswordResetMail — password reset Mailable
             └── persistence/
+                ├── refresh-token.store.ts                   # DrizzleRefreshTokenStore — RefreshTokenStore for @nestjs/authentication
                 ├── user.repository.ts                       # UserRepository — Drizzle IUserRepository impl
                 └── verification-token.repository.ts         # VerificationTokenRepository — Drizzle impl
 ```
 
-> **Note:** Files yet to be created as the auth flow progresses: login, logout, forgot-password, reset-password, change-password, refresh, and Google OAuth use cases + controllers.
+> **Note:** Files yet to be created: Google OAuth use cases + controllers.
 
 > **Maintenance:** When you create, move, or delete a file under `src/`, update the project structure tree above to reflect the change.

@@ -20,7 +20,7 @@ export class MailerService extends IMailerService {
   }
 
   /** @param to - Recipient email address */
-  async sendPasswordResetEmail(to: string, token: string): Promise<void> {
-    await this.mailer.send(PasswordResetMail, { to, data: { token } });
+  async sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
+    await this.mailer.send(PasswordResetMail, { to, data: { resetUrl } });
   }
 }

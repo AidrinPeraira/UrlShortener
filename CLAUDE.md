@@ -30,7 +30,7 @@ When implementing a feature or making architectural decisions, consult these doc
 
 ## Shared Enums and Types
 
-Never hardcode string union types (e.g. `'email_verification' | 'password_reset'`) — define them as enums in `shared/src/enums/` and import from `@url-shortener/shared`. If an enum or type is used by both client and server, or could be needed by multiple modules, it belongs in `shared/`. After adding or changing exports in `shared/`, rebuild it with `pnpm --filter shared build`.
+Never hardcode string union types (e.g. `'email_verification' | 'password_reset'`) — define them as enums in `shared/src/enums/` and import from `@url-shortener/shared`. If an enum or type is used by both client and server, or could be needed by multiple modules, it belongs in `shared/`. After adding or changing exports in `shared/`, rebuild it with `pnpm --filter @url-shortener/shared build`.
 
 ## Module Resolution
 
@@ -38,4 +38,4 @@ All packages use `moduleResolution: "nodenext"` and `module: "nodenext"` — exc
 
 ## Working in the Monorepo
 
-Run commands from within each package directory, or from the root using `pnpm --filter <package>` (e.g., `pnpm --filter server dev`).
+Run commands from within each package directory, or from the root using `pnpm --filter <package>` (e.g., `pnpm --filter @url-shortener/server dev`).
