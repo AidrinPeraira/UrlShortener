@@ -4,6 +4,11 @@
 
 Add JSDoc comments to all classes and public methods. Include `@param` and `@returns` tags — these show up in IDE hover tooltips. Keep descriptions brief: one line for the summary, one line per param/return. Explain the contract (what the caller needs to know), not the implementation.
 
+## Naming Conventions
+
+- Abstract classes that act as interfaces must be prefixed with `I` (e.g. `IUserRepository`, `IHasherService`, `ISignupUseCase`).
+- Interface files use the pattern `<name>.interface.ts` (e.g. `user-repository.interface.ts`, `hasher.interface.ts`, `signup.usecase.interface.ts`).
+
 ## Project Structure
 
 ```
@@ -15,8 +20,6 @@ src/
 │
 └── modules/
     └── auth/                        # Authentication feature module
-        ├── auth.module.ts           # Wires providers, binds interfaces to implementations
-        │
         ├── domain/                  # Core business rules — no framework dependencies
         │   ├── entities/
         │   │   └── user.entity.ts   # User domain entity with factory methods
@@ -24,26 +27,21 @@ src/
         │   │   ├── email.vo.ts      # Validated email address
         │   │   └── password.vo.ts   # Password strength rules (plain text, pre-hash)
         │   └── repositories/
-        │       └── user-repository.interface.ts  # Abstract persistence contract
+        │       └── user-repository.interface.ts  # IUserRepository — abstract persistence contract
         │
-        ├── application/             # Use cases and ports — depends only on domain
-        │   ├── use-cases/
-        │   │   └── signup.use-case.ts
-        │   ├── ports/
-        │   │   └── hasher.interface.ts           # Abstract password hashing contract
-        │   └── dtos/
-        │       └── signup.dto.ts
-        │
-        ├── infrastructure/          # External system implementations
-        │   ├── persistence/
-        │   │   ├── typeorm-user.entity.ts        # TypeORM entity (ORM decorators)
-        │   │   ├── user-repository.impl.ts       # Implements domain repository interface
-        │   │   └── user.mapper.ts                # Maps domain entity ↔ ORM entity
-        │   └── services/
-        │       └── bcrypt-hasher.service.ts      # Implements hasher interface
-        │
-        └── presentation/            # HTTP layer — routes, pipes, status codes
-            └── auth.controller.ts
+        └── application/             # Use cases and ports — depends only on domain
+            ├── dtos/
+            │   ├── signup.dto.ts                # SignupInput
+            │   ├── verify-otp.dto.ts            # VerifyOtpInput
+            │   └── resend-otp.dto.ts            # ResendOtpInput
+            ├── ports/
+            │   └── hasher.interface.ts              # IHasherService — abstract password hashing contract
+            └── use-cases/
+                ├── signup.usecase.interface.ts       # ISignupUseCase — register a new local user, trigger OTP
+                ├── verify-otp.usecase.interface.ts   # IVerifyOtpUseCase — verify email with OTP code
+                └── resend-otp.usecase.interface.ts   # IResendOtpUseCase — resend OTP verification email
 ```
 
-> **Note:** Domain files (`domain/`) are currently at `src/modules/domain/` and will move into `src/modules/auth/domain/` once the auth module is wired up. Update this map as the project evolves.
+> **Note:** Files yet to be created as the signup flow progresses: use cases (`application/use-cases/`), DTOs (`application/dtos/`), TypeORM entities and implementations (`infrastructure/`), controllers (`presentation/`), and the auth module.
+
+> **Maintenance:** When you create, move, or delete a file under `src/`, update the project structure tree above to reflect the change.
