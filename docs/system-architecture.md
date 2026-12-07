@@ -197,9 +197,7 @@ Based on the above estimations here are the things we should incorporate into th
 
 - The type of data that we have is mostly having a fixed schema. The data is inherently relational. Any SQL DB should suffice. Lets decide on Postgress. A quick comparision does lean towards using postgress. (Primary reason is the support for Time Series segementation)
 
-- Next crucial part of the the system taht needs attention is how the stats for each click on the link is stored. This needs ~ 71 TB of space. Since we plan to store the stats for as long as the user is active (assuming it is for the 5 years we have planned) we need to use a database specificaly optimised for data spread across time intervals. aka **Time Series Database** (Prometheus is a good example. But is used primarily for observability)
-  - Examples: InfluxDB, TimescaleDB, QuestDB etc
-    Lets use TimescaleDB extension along with the postgress DB. This removes the need for a sperate DB provider initially.
+- Next crucial part of the the system taht needs attention is how the stats for each click on the link is stored. This needs ~ 71 TB of space. Since we plan to store the stats for as long as the user is active (assuming it is for the 5 years we have planned) we use standard PostgreSQL with `date_trunc()` for time-range aggregation and materialized views for pre-computed rollups. This keeps everything in a single Neon PostgreSQL instance with no additional extensions or providers. At scale, partitioning the `click_events` table by time range (e.g. monthly) handles storage growth.
 
 - Read heavy operations for the service needs caching. The NestJS service can handle the request load, but running Redis for caching as an internal process will lose any data on failure or crashes. Lets set up Redis as an independnetn instance.
 
@@ -220,4 +218,4 @@ Based on the above estimations here are the things we should incorporate into th
 1. **Auth Module:** Passport handles OAuth + email/password → JWT issued → Redis for token blacklisting
 2. **Write Module:** User → LB → Auth → Shorten URL → Write to Postgres → Return short code
 3. **Read Module:** User → LB → Redirect → Check Redis Cache → (miss) Query Postgres → Set Cache → 301 Redirect → Enqueue click event to BullMQ
-4. **Scheduled Jobs Module:** BullMQ Worker batch-inserts stats into TimescaleDB + Cron job invalidates expired links
+4. **Scheduled Jobs Module:** BullMQ Worker batch-inserts stats into PostgreSQL + Cron job invalidates expired links

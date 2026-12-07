@@ -37,8 +37,8 @@ Dependencies point inward: Infrastructure → Application → Domain. The Domain
 | Concern   | Choice               | Rationale                                                                                                 |
 | --------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | Framework | NestJS               | Modular architecture, built-in DI, decorators, and guards align naturally with clean architecture layers. |
-| Database  | Neon PostgreSQL + Drizzle ORM | Serverless Postgres (Neon) with Drizzle for type-safe queries. TimescaleDB extension for time-series stats. |
+| Database  | Neon PostgreSQL + Drizzle ORM | Serverless Postgres (Neon) with Drizzle for type-safe queries. Standard PostgreSQL aggregation (`date_trunc`, materialized views) for time-series stats. |
 | Caching   | Redis                | LRU cache for URL lookups, token blacklisting, and BullMQ backing store.                                  |
-| Queue     | BullMQ               | Async click-event processing with batch inserts into TimescaleDB.                                         |
+| Queue     | BullMQ               | Async click-event processing with batch inserts into PostgreSQL.                                          |
 | Auth      | `@nestjs/jwt`        | Email/password with stateless JWT-based auth. OAuth can be added later.                                   |
 | Language  | TypeScript           | Shared types with frontend ensure end-to-end type safety.                                                 |

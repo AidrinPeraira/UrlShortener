@@ -16,7 +16,7 @@ A full-stack, authenticated URL shortening web application. Registered users can
 | Layer    | Technology                                  |
 | -------- | ------------------------------------------- |
 | Frontend | React, Vite, Shadcn/ui, Tailwind, Zustand  |
-| Backend  | NestJS, TypeORM, PostgreSQL, TimescaleDB    |
+| Backend  | NestJS, Drizzle ORM, PostgreSQL (Neon)      |
 | Infra    | Redis, BullMQ, JWT, Passport                |
 | Language | TypeScript (end-to-end)                     |
 

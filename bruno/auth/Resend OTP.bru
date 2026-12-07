@@ -1,0 +1,17 @@
+meta {
+  name: Resend OTP
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/auth/resend-otp
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "john@example.com"
+  }
+}

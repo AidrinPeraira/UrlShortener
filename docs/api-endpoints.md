@@ -192,7 +192,7 @@ Response: {
   countries: { country: string, count: number }[]
 }
 ```
-Leverages TimescaleDB `time_bucket` for efficient time-series aggregation.
+Leverages PostgreSQL `date_trunc` for efficient time-series aggregation.
 
 ---
 

@@ -16,6 +16,7 @@ import { IResetPasswordUseCase } from './application/interfaces/use-cases/reset-
 import { ILogoutUseCase } from './application/interfaces/use-cases/logout.usecase.interface.js';
 import { IChangePasswordUseCase } from './application/interfaces/use-cases/change-password.usecase.interface.js';
 import { IRefreshTokenUseCase } from './application/interfaces/use-cases/refresh-token.usecase.interface.js';
+import { IGetProfileUseCase } from './application/interfaces/use-cases/get-profile.usecase.interface.js';
 
 import { UserRepository } from './infrastructure/persistence/user.repository.js';
 import { HasherService } from './infrastructure/adapters/hasher.service.js';
@@ -34,17 +35,19 @@ import { ResetPasswordUseCase } from './application/use-cases/reset-password.use
 import { LogoutUseCase } from './application/use-cases/logout.usecase.js';
 import { ChangePasswordUseCase } from './application/use-cases/change-password.usecase.js';
 import { RefreshTokenUseCase } from './application/use-cases/refresh-token.usecase.js';
+import { GetProfileUseCase } from './application/use-cases/get-profile.usecase.js';
 
 import { VerificationMail } from './infrastructure/mail/verification.mail.js';
 import { PasswordResetMail } from './infrastructure/mail/password-reset.mail.js';
 
 import { AuthController } from './presentation/auth.controller.js';
+import { ProfileController } from './presentation/profile.controller.js';
 
 /**
  * Auth feature module — wires use cases, repositories, adapters and mail.
  */
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, ProfileController],
   imports: [
     MailModule.forRootAsync({
       inject: [ConfigService],
@@ -77,6 +80,7 @@ import { AuthController } from './presentation/auth.controller.js';
     { provide: ILogoutUseCase, useClass: LogoutUseCase },
     { provide: IChangePasswordUseCase, useClass: ChangePasswordUseCase },
     { provide: IRefreshTokenUseCase, useClass: RefreshTokenUseCase },
+    { provide: IGetProfileUseCase, useClass: GetProfileUseCase },
   ],
   exports: [
     ISignupUseCase,
@@ -88,6 +92,7 @@ import { AuthController } from './presentation/auth.controller.js';
     ILogoutUseCase,
     IChangePasswordUseCase,
     IRefreshTokenUseCase,
+    IGetProfileUseCase,
   ],
 })
 export class AuthModule {}

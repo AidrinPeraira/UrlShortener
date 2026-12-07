@@ -30,7 +30,7 @@ erDiagram
     click_events {
         BIGINT id PK
         BIGINT link_id FK
-        TIMESTAMPTZ clicked_at "TimescaleDB partition key"
+        TIMESTAMPTZ clicked_at
         VARCHAR referrer "nullable"
         VARCHAR user_agent "nullable"
         INET ip_address "nullable"
@@ -104,18 +104,16 @@ Stores shortened URLs. The auto-increment `id` is Base62-encoded to produce the 
 
 ### `click_events`
 
-Records every redirect. Converted to a TimescaleDB hypertable partitioned on `clicked_at` for efficient time-range queries.
+Records every redirect. Indexed on `clicked_at` for efficient time-range queries.
 
 | Column     | Type            | Constraints                | Notes                              |
 | ---------- | --------------- | -------------------------- | ---------------------------------- |
 | id         | BIGINT          | PK, auto-increment         |                                    |
 | link_id    | BIGINT          | NOT NULL, FK → links(id)   |                                    |
-| clicked_at | TIMESTAMPTZ     | NOT NULL, default `now()`  | Hypertable partition column         |
+| clicked_at | TIMESTAMPTZ     | NOT NULL, default `now()`  |                                    |
 | referrer   | VARCHAR(2048)   | NULLABLE                   |                                    |
 | user_agent | VARCHAR(512)    | NULLABLE                   | Parsed at query time for browser/OS stats |
 | ip_address | INET            | NULLABLE                   | Used for country lookup at query time |
-
-**Hypertable:** `SELECT create_hypertable('click_events', 'clicked_at')`
 
 **Indexes:** `INDEX(link_id, clicked_at DESC)` — primary query path for per-URL analytics
 
@@ -183,5 +181,5 @@ These are stored in Redis, not in the database:
 
 - **Soft deletes** on `links` preserve analytics history. The `deleted_at` column is checked alongside `status` during redirect resolution.
 - **Token hashing**: Both `verification_tokens.token_hash` and `refresh_tokens.token_hash` store hashed values (SHA-256 or similar). Raw tokens are never persisted.
-- **TimescaleDB**: The `click_events` table is a hypertable. BullMQ workers batch-insert click events for throughput. Time-range queries use `time_bucket()` for aggregation.
+- **Click analytics**: BullMQ workers batch-insert click events for throughput. Time-range queries use `date_trunc()` for aggregation. Materialized views provide pre-computed rollups for dashboard queries.
 - **Cascade rules**: Deleting a user cascades to their links, tokens, and refresh tokens. Deleting a link cascades to its click events.

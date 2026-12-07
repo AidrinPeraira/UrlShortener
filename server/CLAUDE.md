@@ -1,5 +1,9 @@
 @AGENTS.md
 
+## Bruno API Collection
+
+When you add, remove, or modify a controller endpoint — or change the shape of a request body or response — update the corresponding `.bru` file in `bruno/` (at the repo root). Add a new `.bru` file for new endpoints, and keep mock request bodies in sync with the current schemas.
+
 ## Code Style
 
 Add JSDoc comments to all classes and public methods. Include `@param` and `@returns` tags — these show up in IDE hover tooltips. Keep descriptions brief: one line for the summary, one line per param/return. Explain the contract (what the caller needs to know), not the implementation.
@@ -50,7 +54,8 @@ src/
         │   │       ├── reset-password.usecase.interface.ts          # IResetPasswordUseCase
         │   │       ├── signup.usecase.interface.ts                  # ISignupUseCase
         │   │       ├── verify-otp.usecase.interface.ts              # IVerifyOtpUseCase
-        │   │       └── resend-otp.usecase.interface.ts              # IResendOtpUseCase
+        │   │       ├── resend-otp.usecase.interface.ts              # IResendOtpUseCase
+        │   │       └── get-profile.usecase.interface.ts             # IGetProfileUseCase
         │   ├── dtos/
         │   │   ├── change-password.dto.ts       # ChangePasswordInput
         │   │   ├── forgot-password.dto.ts       # ForgotPasswordInput
@@ -60,7 +65,8 @@ src/
         │   │   ├── reset-password.dto.ts        # ResetPasswordInput
         │   │   ├── signup.dto.ts                # SignupInput
         │   │   ├── verify-otp.dto.ts            # VerifyOtpInput
-        │   │   └── resend-otp.dto.ts            # ResendOtpInput
+        │   │   ├── resend-otp.dto.ts            # ResendOtpInput
+        │   │   └── profile.dto.ts               # ProfileOutput
         │   └── use-cases/
         │       ├── change-password.usecase.ts   # ChangePasswordUseCase — verify current, update password
         │       ├── forgot-password.usecase.ts   # ForgotPasswordUseCase — generate reset token, send email
@@ -70,10 +76,12 @@ src/
         │       ├── reset-password.usecase.ts    # ResetPasswordUseCase — validate token, update password
         │       ├── signup.usecase.ts            # SignupUseCase — register user, hash password, send OTP
         │       ├── verify-otp.usecase.ts        # VerifyOtpUseCase — verify OTP, mark email verified
-        │       └── resend-otp.usecase.ts        # ResendOtpUseCase — regenerate and resend OTP
+        │       ├── resend-otp.usecase.ts        # ResendOtpUseCase — regenerate and resend OTP
+        │       └── get-profile.usecase.ts       # GetProfileUseCase — retrieve authenticated user's profile
         │
         ├── presentation/             # HTTP layer — controllers, Zod request schemas
         │   ├── auth.controller.ts           # AuthController — all local auth endpoints
+        │   ├── profile.controller.ts        # ProfileController — GET /api/users/me
         │   └── schemas/
         │       ├── change-password.schema.ts # Zod schema for POST /api/auth/change-password
         │       ├── forgot-password.schema.ts # Zod schema for POST /api/auth/forgot-password
