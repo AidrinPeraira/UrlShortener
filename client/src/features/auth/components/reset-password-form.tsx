@@ -34,7 +34,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     handleSubmit,
     formState: { errors },
   } = useForm<ResetPasswordFormType>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(resetPasswordSchema) as any,
     defaultValues: { token },
   })
 

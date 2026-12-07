@@ -30,7 +30,7 @@ export function ClicksChart({
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
               <XAxis
                 dataKey="date"
-                tickFormatter={(v) =>
+                tickFormatter={(v: string) =>
                   new Date(v).toLocaleDateString(undefined, {
                     month: "short",
                     day: "numeric",
@@ -40,7 +40,7 @@ export function ClicksChart({
               />
               <YAxis allowDecimals={false} className="text-xs" />
               <Tooltip
-                labelFormatter={(v) => new Date(v).toLocaleDateString()}
+                labelFormatter={(v) => new Date(v as string).toLocaleDateString()}
                 contentStyle={{
                   borderRadius: "var(--radius)",
                   border: "1px solid var(--border)",

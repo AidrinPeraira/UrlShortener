@@ -32,7 +32,7 @@ export function ChangePasswordForm() {
     reset,
     formState: { errors },
   } = useForm<ChangePasswordFormType>({
-    resolver: zodResolver(changePasswordSchema),
+    resolver: zodResolver(changePasswordSchema) as any,
   })
 
   const mutation = useMutation({
@@ -57,7 +57,7 @@ export function ChangePasswordForm() {
           Update your password to keep your account secure
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit((d) => mutation.mutate(d))}>
+      <form onSubmit={handleSubmit((d) => mutation.mutate(d as ChangePasswordFormType))}>
         <CardContent>
           <FieldGroup>
             <Field data-invalid={!!errors.currentPassword || undefined}>
