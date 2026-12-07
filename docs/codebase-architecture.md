@@ -30,14 +30,14 @@ The backend follows **Clean Architecture** with four distinct layers:
 | **Presentation**   | HTTP interface — request/response handling | Controllers, Guards, Decorators, Pipes         |
 | **Application**    | Business logic orchestration               | Use Cases, Services, DTOs                      |
 | **Domain**         | Core business rules and contracts          | Entities, Value Objects, Repository Interfaces |
-| **Infrastructure** | External system implementations            | TypeORM Repos, Redis, BullMQ, Passport         |
+| **Infrastructure** | External system implementations            | Drizzle Repos, Redis, BullMQ, Passport         |
 
 Dependencies point inward: Infrastructure → Application → Domain. The Domain layer has no external dependencies.
 
 | Concern   | Choice               | Rationale                                                                                                 |
 | --------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | Framework | NestJS               | Modular architecture, built-in DI, decorators, and guards align naturally with clean architecture layers. |
-| Database  | PostgreSQL + TypeORM | Relational data with TimescaleDB extension for time-series stats.                                         |
+| Database  | Neon PostgreSQL + Drizzle ORM | Serverless Postgres (Neon) with Drizzle for type-safe queries. TimescaleDB extension for time-series stats. |
 | Caching   | Redis                | LRU cache for URL lookups, token blacklisting, and BullMQ backing store.                                  |
 | Queue     | BullMQ               | Async click-event processing with batch inserts into TimescaleDB.                                         |
 | Auth      | `@nestjs/jwt`        | Email/password with stateless JWT-based auth. OAuth can be added later.                                   |

@@ -13,7 +13,8 @@ The AI coding agent used for this project is **Claude Code**. The agent configur
 └── .claude/
     ├── settings.json          # Permissions and allowed commands
     └── skills/
-        └── *.md               # Reusable workflows invoked with /skill-name
+        ├── *.md               # Reusable workflows invoked with /skill-name
+        └── neon*/             # NeonDB skills (postgres, auth, functions, storage, AI gateway, realtime)
 ```
 
 | File                    | Purpose                                                                 | When Loaded                    |
@@ -30,3 +31,4 @@ The AI coding agent used for this project is **Claude Code**. The agent configur
 | -------- | ----------------------------------------------------------------- |
 | `shadcn` | Scaffold and configure Shadcn/ui components in the frontend       |
 | `nestjs` | Scaffold NestJS modules, controllers, and services in the backend |
+| `neon*`  | NeonDB skills — postgres, auth, functions, storage, AI gateway, realtime. Each contributor runs `neon login && neon mcp --agent claude-code -y` once to set up the MCP server (key is per-developer, not committed). |

@@ -14,9 +14,13 @@ Add JSDoc comments to all classes and public methods. Include `@param` and `@ret
 ```
 src/
 ├── main.ts                          # App bootstrap — creates NestJS app, listens on PORT
-├── app.module.ts                    # Root module — imports all feature modules
+├── app.module.ts                    # Root module — imports all feature modules, DrizzleModule, ConfigModule
 ├── app.controller.ts                # Root health/sample controller
 ├── app.service.ts                   # Root sample service
+│
+├── db/
+│   ├── schema.ts                    # Drizzle table definitions (users, enums)
+│   └── database.ts                  # Database type export for DI
 │
 └── modules/
     └── auth/                        # Authentication feature module
@@ -29,19 +33,25 @@ src/
         │   └── repositories/
         │       └── user-repository.interface.ts  # IUserRepository — abstract persistence contract
         │
-        └── application/             # Use cases and ports — depends only on domain
-            ├── dtos/
-            │   ├── signup.dto.ts                # SignupInput
-            │   ├── verify-otp.dto.ts            # VerifyOtpInput
-            │   └── resend-otp.dto.ts            # ResendOtpInput
-            ├── ports/
-            │   └── hasher.interface.ts              # IHasherService — abstract password hashing contract
-            └── use-cases/
-                ├── signup.usecase.interface.ts       # ISignupUseCase — register a new local user, trigger OTP
-                ├── verify-otp.usecase.interface.ts   # IVerifyOtpUseCase — verify email with OTP code
-                └── resend-otp.usecase.interface.ts   # IResendOtpUseCase — resend OTP verification email
+        ├── application/             # Use cases and ports — depends only on domain
+        │   ├── dtos/
+        │   │   ├── signup.dto.ts                # SignupInput
+        │   │   ├── verify-otp.dto.ts            # VerifyOtpInput
+        │   │   └── resend-otp.dto.ts            # ResendOtpInput
+        │   ├── ports/
+        │   │   └── hasher.interface.ts              # IHasherService — abstract password hashing contract
+        │   └── use-cases/
+        │       ├── signup.usecase.interface.ts       # ISignupUseCase — register a new local user, trigger OTP
+        │       ├── verify-otp.usecase.interface.ts   # IVerifyOtpUseCase — verify email with OTP code
+        │       └── resend-otp.usecase.interface.ts   # IResendOtpUseCase — resend OTP verification email
+        │
+        └── infrastructure/          # External system implementations
+            ├── adapters/
+            │   └── hasher.service.ts            # PasswordHasherService — bcrypt IHasherService impl
+            └── persistence/
+                └── user.repository.ts           # UserRepository — Drizzle IUserRepository impl
 ```
 
-> **Note:** Files yet to be created as the signup flow progresses: use cases (`application/use-cases/`), DTOs (`application/dtos/`), TypeORM entities and implementations (`infrastructure/`), controllers (`presentation/`), and the auth module.
+> **Note:** Files yet to be created as the signup flow progresses: use cases (`application/use-cases/`), DTOs (`application/dtos/`), Drizzle schemas and implementations (`infrastructure/`), controllers (`presentation/`), and the auth module.
 
 > **Maintenance:** When you create, move, or delete a file under `src/`, update the project structure tree above to reflect the change.
