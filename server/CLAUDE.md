@@ -112,6 +112,35 @@ src/
                 ├── user.repository.ts                       # UserRepository — Drizzle IUserRepository impl
                 └── verification-token.repository.ts         # VerificationTokenRepository — Drizzle impl
     │
+    ├── redirect/                    # Short URL redirect feature module
+        │   ├── redirect.module.ts           # RedirectModule — wires use case, repo, publisher, BullMQ queue
+        │   ├── redirect.constants.ts        # Queue name constant
+        │   │
+        │   ├── application/             # Use cases, interfaces, DTOs — depends only on domain
+        │   │   ├── interfaces/
+        │   │   │   ├── repositories/
+        │   │   │   │   └── redirect-link-repository.interface.ts   # IRedirectLinkRepository — find active link by short code
+        │   │   │   ├── ports/
+        │   │   │   │   └── click-event-publisher.interface.ts      # IClickEventPublisher — abstract queue producer
+        │   │   │   └── use-cases/
+        │   │   │       └── resolve-redirect.usecase.interface.ts   # IResolveRedirectUseCase
+        │   │   ├── dtos/
+        │   │   │   ├── resolve-redirect.dto.ts  # ResolveRedirectInput, ResolveRedirectOutput
+        │   │   │   └── click-event.dto.ts       # ClickEventPayload
+        │   │   └── use-cases/
+        │   │       └── resolve-redirect.usecase.ts  # ResolveRedirectUseCase — resolve short code, publish click event
+        │   │
+        │   ├── presentation/             # HTTP layer — controller, Zod schema
+        │   │   ├── redirect.controller.ts       # RedirectController — GET /:shortCode → 301 redirect
+        │   │   └── schemas/
+        │   │       └── short-code.schema.ts     # Zod schema for :shortCode param
+        │   │
+        │   └── infrastructure/          # External system implementations
+        │       ├── persistence/
+        │       │   └── redirect-link.repository.ts      # RedirectLinkRepository — Drizzle impl
+        │       └── adapters/
+        │           └── click-event-bull.publisher.ts     # ClickEventBullPublisher — BullMQ producer
+    │
     └── url/                         # URL shortening feature module
         ├── url.module.ts                # UrlModule — wires use cases, repository, controller
         ├── domain/                  # Core business rules — no framework dependencies
@@ -158,6 +187,6 @@ src/
                 └── link.repository.ts       # LinkRepository — Drizzle ILinkRepository impl
 ```
 
-> **Note:** Files yet to be created: Google OAuth use cases + controllers, redirect module (GET /:shortCode).
+> **Note:** Files yet to be created: Google OAuth use cases + controllers, jobs module (BullMQ consumer for click events).
 
 > **Maintenance:** When you create, move, or delete a file under `src/`, update the project structure tree above to reflect the change.

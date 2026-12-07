@@ -2,12 +2,14 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { AuthenticationModule } from '@nestjs/authentication';
+import { BullModule } from '@nestjs/bullmq';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { UrlModule } from './modules/url/url.module.js';
+import { RedirectModule } from './modules/redirect/redirect.module.js';
 
 @Module({
   imports: [
@@ -29,8 +31,17 @@ import { UrlModule } from './modules/url/url.module.js';
         return { db };
       },
     }),
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          url: config.getOrThrow<string>('REDIS_URL'),
+        },
+      }),
+    }),
     AuthModule,
     UrlModule,
+    RedirectModule,
   ],
   controllers: [AppController],
   providers: [AppService],

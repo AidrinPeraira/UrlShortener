@@ -1,7 +1,9 @@
 import {
+  bigint,
   bigserial,
   boolean,
   index,
+  inet,
   pgEnum,
   pgTable,
   timestamp,
@@ -124,3 +126,25 @@ export const links = pgTable(
 
 export type LinkRow = typeof links.$inferSelect;
 export type NewLinkRow = typeof links.$inferInsert;
+
+export const clickEvents = pgTable(
+  'click_events',
+  {
+    id: bigserial({ mode: 'bigint' }).primaryKey(),
+    linkId: bigint('link_id', { mode: 'bigint' })
+      .notNull()
+      .references(() => links.id, { onDelete: 'cascade' }),
+    clickedAt: timestamp('clicked_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    referrer: varchar({ length: 2048 }),
+    userAgent: varchar('user_agent', { length: 512 }),
+    ipAddress: inet('ip_address'),
+  },
+  (t) => [
+    index('click_events_link_id_clicked_at_idx').on(t.linkId, t.clickedAt),
+  ],
+);
+
+export type ClickEventRow = typeof clickEvents.$inferSelect;
+export type NewClickEventRow = typeof clickEvents.$inferInsert;
