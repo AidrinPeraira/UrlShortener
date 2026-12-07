@@ -52,18 +52,20 @@ export class ClickStatsRepository extends IClickStatsRepository {
 
   /** @inheritdoc */
   async getClicksOverTime(query: ClickStatsQuery): Promise<ClicksOverTimeEntry[]> {
-    const granularity = query.granularity ?? 'day';
+    const allowed = new Set(['hour', 'day', 'week', 'month']);
+    const granularity = allowed.has(query.granularity ?? '') ? query.granularity! : 'day';
+    const gran = sql.raw(`'${granularity}'`);
     const conditions = this.buildConditions(query);
 
     const rows = await this.db
       .select({
-        date: sql<string>`date_trunc(${granularity}, ${clickEvents.clickedAt})::text`,
+        date: sql<string>`date_trunc(${gran}, ${clickEvents.clickedAt})::text`,
         clicks: count(),
       })
       .from(clickEvents)
       .where(and(...conditions))
-      .groupBy(sql`date_trunc(${granularity}, ${clickEvents.clickedAt})`)
-      .orderBy(sql`date_trunc(${granularity}, ${clickEvents.clickedAt})`);
+      .groupBy(sql`date_trunc(${gran}, ${clickEvents.clickedAt})`)
+      .orderBy(sql`date_trunc(${gran}, ${clickEvents.clickedAt})`);
 
     return rows.map((r) => ({ date: r.date, clicks: r.clicks }));
   }
