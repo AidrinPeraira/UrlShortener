@@ -18,34 +18,39 @@ export class LinkRepository extends ILinkRepository {
     super();
   }
 
+  private static readonly MAX_RETRIES = 5;
+
   /**
-   * Inserts a link row, Base62-encodes the generated ID into a short code,
-   * and updates the row — all within a single transaction.
+   * Generates a random short code, inserts the link in one step, and retries on collision.
    * @param link - The LinkEntity to persist
    * @returns The generated ID and short code
    */
   async save(link: LinkEntity): Promise<{ id: string; shortCode: string }> {
-    return this.db.transaction(async (tx) => {
-      const [inserted] = await tx
-        .insert(links)
-        .values({
+    for (let attempt = 0; attempt < LinkRepository.MAX_RETRIES; attempt++) {
+      const { id, code } = ShortCode.generate();
+
+      try {
+        await this.db.insert(links).values({
+          id,
           userId: link.getUserId(),
           longUrl: link.getLongUrl(),
+          shortCode: code,
           status: link.getStatus(),
           createdAt: link.getCreatedAt(),
           expiresAt: link.getExpiresAt(),
-        })
-        .returning({ id: links.id });
+        });
 
-      const shortCode = ShortCode.fromId(inserted.id);
+        return { id: id.toString(), shortCode: code };
+      } catch (error: unknown) {
+        const isUniqueViolation =
+          error instanceof Error && 'code' in error && (error as { code: string }).code === '23505';
+        if (!isUniqueViolation || attempt === LinkRepository.MAX_RETRIES - 1) {
+          throw error;
+        }
+      }
+    }
 
-      await tx
-        .update(links)
-        .set({ shortCode })
-        .where(eq(links.id, inserted.id));
-
-      return { id: inserted.id.toString(), shortCode };
-    });
+    throw new Error('Failed to generate a unique short code');
   }
 
   /**

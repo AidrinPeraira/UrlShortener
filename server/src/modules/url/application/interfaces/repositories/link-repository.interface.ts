@@ -7,7 +7,7 @@ import { LinkEntity } from '../../../domain/entities/link.entity.js';
  */
 export abstract class ILinkRepository {
   /**
-   * Inserts a new link, assigns an auto-increment ID, Base62-encodes it to a short code, and returns both.
+   * Generates a random short code, inserts the link, and retries on collision.
    * @param link - The LinkEntity to persist (id and shortCode are null)
    * @returns The generated database ID and short code
    */
