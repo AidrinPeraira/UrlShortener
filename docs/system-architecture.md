@@ -216,6 +216,6 @@ Based on the above estimations here are the things we should incorporate into th
 **Flow Summary:**
 
 1. **Auth Module:** Passport handles OAuth + email/password → JWT issued → Redis for token blacklisting
-2. **Write Module:** User → LB → Auth → Shorten URL → Write to Postgres → Return short code
-3. **Read Module:** User → LB → Redirect → Check Redis Cache → (miss) Query Postgres → Set Cache → 301 Redirect → Enqueue click event to BullMQ
-4. **Scheduled Jobs Module:** BullMQ Worker batch-inserts stats into PostgreSQL + Cron job invalidates expired links
+2. **URL Module:** User → LB → Auth → Shorten URL → Write to Postgres → Return short code. Also serves per-URL analytics (clicks over time, referrers, browsers, countries) from the detail endpoint.
+3. **Redirect Module:** User → LB → Redirect → Query Postgres → 301 Redirect → Enqueue click event to BullMQ
+4. **Jobs Module:** BullMQ Worker inserts click events into PostgreSQL + Cron job deactivates expired links at midnight

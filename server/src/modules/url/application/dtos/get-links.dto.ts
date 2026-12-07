@@ -16,6 +16,7 @@ export interface LinkItemOutput {
   status: string;
   createdAt: string;
   expiresAt: string | null;
+  totalClicks: number;
 }
 
 export interface GetLinksOutput {

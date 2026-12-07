@@ -117,7 +117,7 @@ Records every redirect. Indexed on `clicked_at` for efficient time-range queries
 
 **Indexes:** `INDEX(link_id, clicked_at DESC)` — primary query path for per-URL analytics
 
-> **Note:** Browser and country breakdowns (returned by `GET /api/analytics/urls/:id`) are derived at query time from `user_agent` and `ip_address` respectively, not stored as separate columns.
+> **Note:** Browser and country breakdowns (returned by `GET /api/urls/:id`) are derived at query time from `user_agent` and `ip_address` respectively, not stored as separate columns. There is no separate analytics module — all analytics data is served from the URL detail endpoint.
 
 ---
 

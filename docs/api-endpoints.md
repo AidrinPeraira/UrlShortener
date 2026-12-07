@@ -101,7 +101,7 @@ All endpoints require authentication.
 | -- | ------ | ----------------------------- | ------------------------------------------ |
 | 12 | POST   | `/api/urls`                   | Shorten a new URL                          |
 | 13 | GET    | `/api/urls`                   | List all URLs for the authenticated user   |
-| 14 | GET    | `/api/urls/:id`               | Get details of a single URL                |
+| 14 | GET    | `/api/urls/:id`               | Get details and analytics for a single URL |
 | 15 | PATCH  | `/api/urls/:id/activate`      | Activate a deactivated URL                 |
 | 16 | PATCH  | `/api/urls/:id/deactivate`    | Deactivate a URL (stops redirects)         |
 | 17 | DELETE | `/api/urls/:id`               | Soft-delete a URL                          |
@@ -118,15 +118,28 @@ Validates URL format. `expiresAt` is optional — links without it don't expire.
 **GET `/api/urls`**
 ```
 Query:    ?page=1&limit=10&status=active|inactive&search=example
-Response: { data: Url[], meta: { page, limit, total, totalPages } }
+Response: {
+  data: [{ id, longUrl, shortCode, shortUrl, status, createdAt, expiresAt, totalClicks }],
+  meta: { page, limit, total, totalPages }
+}
 ```
-Paginated. Filterable by status and searchable by long URL.
+Paginated. Filterable by status and searchable by long URL. Each item includes `totalClicks`.
 
 **GET `/api/urls/:id`**
 ```
-Response: { id, longUrl, shortCode, shortUrl, status, createdAt, expiresAt, totalClicks }
+Query:    ?from=2026-01-01&to=2026-12-01&granularity=day|hour
+Response: {
+  id, longUrl, shortCode, shortUrl, status, createdAt, expiresAt,
+  totalClicks: number,
+  clicksOverTime: { date: string, clicks: number }[],
+  referrers: { referrer: string, count: number }[],
+  browsers: { browser: string, count: number }[],
+  countries: { country: string, count: number }[]
+}
 ```
-Returns 404 if the URL doesn't belong to the user.
+Returns 404 if the URL doesn't belong to the user. Includes full analytics breakdown.
+Time-series uses PostgreSQL `date_trunc` for aggregation. Browser and country data are
+derived at query time from `user_agent` and `ip_address` respectively.
 
 **PATCH `/api/urls/:id/activate`**
 ```
@@ -156,54 +169,14 @@ Returns 301 with `Location` header. Enqueues a click event to BullMQ for async s
 
 ---
 
-## Analytics — `/api/analytics`
-
-All endpoints require authentication. Users can only view stats for their own URLs.
-
-| #  | Method | Path                          | Description                                   |
-| -- | ------ | ----------------------------- | --------------------------------------------- |
-| 19 | GET    | `/api/analytics/summary`      | Aggregate stats across all of the user's URLs  |
-| 20 | GET    | `/api/analytics/urls/:id`     | Detailed click stats for a single URL          |
-
-### Request / Response Details
-
-**GET `/api/analytics/summary`**
-```
-Query:    ?from=2026-01-01&to=2026-12-01
-Response: {
-  totalUrls: number,
-  activeUrls: number,
-  totalClicks: number,
-  clicksOverTime: { date: string, clicks: number }[],
-  topUrls: { id, shortCode, longUrl, clicks }[]
-}
-```
-
-**GET `/api/analytics/urls/:id`**
-```
-Query:    ?from=2026-01-01&to=2026-12-01&granularity=day|hour
-Response: {
-  urlId: string,
-  shortCode: string,
-  totalClicks: number,
-  clicksOverTime: { date: string, clicks: number }[],
-  referrers: { referrer: string, count: number }[],
-  browsers: { browser: string, count: number }[],
-  countries: { country: string, count: number }[]
-}
-```
-Leverages PostgreSQL `date_trunc` for efficient time-series aggregation.
-
----
-
 ## User — `/api/users`
 
 All endpoints require authentication.
 
 | #  | Method | Path              | Description                   |
 | -- | ------ | ----------------- | ----------------------------- |
-| 21 | GET    | `/api/users/me`   | Get current user's profile    |
-| 22 | PATCH  | `/api/users/me`   | Update profile (name)         |
+| 19 | GET    | `/api/users/me`   | Get current user's profile    |
+| 20 | PATCH  | `/api/users/me`   | Update profile (name)         |
 
 ### Request / Response Details
 

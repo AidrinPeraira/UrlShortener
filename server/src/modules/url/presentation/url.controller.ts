@@ -25,6 +25,7 @@ import type { LinkDetailOutput } from '../application/dtos/get-link-by-id.dto.js
 import type { UpdateLinkStatusOutput } from '../application/dtos/update-link-status.dto.js';
 import { createLinkSchema } from './schemas/create-link.schema.js';
 import { getLinksSchema } from './schemas/get-links.schema.js';
+import { getLinkByIdQuerySchema } from './schemas/get-link-by-id.schema.js';
 import { linkIdSchema } from './schemas/link-id.schema.js';
 
 /**
@@ -74,18 +75,20 @@ export class UrlController {
   }
 
   /**
-   * Gets details of a single URL.
+   * Gets details and analytics for a single URL.
    * @param userId - The authenticated user's ID (from JWT)
    * @param id - The link's database ID
-   * @returns The link's details
+   * @param query - Optional date range and granularity for analytics
+   * @returns The link's details with analytics breakdown
    */
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   async getById(
     @CurrentUser('id') userId: string,
     @Param('id', { schema: linkIdSchema }) id: string,
+    @Query({ schema: getLinkByIdQuerySchema }) query: { from?: string; to?: string; granularity?: 'day' | 'hour' },
   ): Promise<ApiResponse<LinkDetailOutput>> {
-    const result = await this.getLinkByIdUseCase.execute({ id, userId });
+    const result = await this.getLinkByIdUseCase.execute({ id, userId, ...query });
     return ok('Link retrieved successfully', result);
   }
 
