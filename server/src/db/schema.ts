@@ -1,4 +1,5 @@
 import {
+  bigserial,
   boolean,
   index,
   pgEnum,
@@ -7,7 +8,8 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
-import { AccountStatus, AuthProvider, TokenType } from '@url-shortener/shared';
+import { sql } from 'drizzle-orm';
+import { AccountStatus, AuthProvider, LinkStatus, TokenType } from '@url-shortener/shared';
 
 export const authProviderEnum = pgEnum('auth_provider_enum', [
   AuthProvider.LOCAL,
@@ -90,3 +92,35 @@ export const refreshTokens = pgTable(
 
 export type RefreshTokenRow = typeof refreshTokens.$inferSelect;
 export type NewRefreshTokenRow = typeof refreshTokens.$inferInsert;
+
+export const linkStatusEnum = pgEnum('link_status_enum', [
+  LinkStatus.ACTIVE,
+  LinkStatus.INACTIVE,
+]);
+
+export const links = pgTable(
+  'links',
+  {
+    id: bigserial({ mode: 'bigint' }).primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    longUrl: varchar('long_url', { length: 2048 }).notNull(),
+    shortCode: varchar('short_code', { length: 7 }).unique(),
+    status: linkStatusEnum().notNull().default(LinkStatus.ACTIVE),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('links_user_id_idx').on(t.userId),
+    index('links_expires_at_idx')
+      .on(t.expiresAt)
+      .where(sql`deleted_at IS NULL`),
+  ],
+);
+
+export type LinkRow = typeof links.$inferSelect;
+export type NewLinkRow = typeof links.$inferInsert;

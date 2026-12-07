@@ -1,5 +1,9 @@
 @AGENTS.md
 
+## Module Isolation
+
+Keep feature modules fully independent — no cross-module imports. A module must not import use cases, repositories, entities, or services from another module. Shared concerns (enums, types, DTOs used by both sides) go in `shared/`. This keeps modules self-contained so they can be split into separate services later.
+
 ## Bruno API Collection
 
 When you add, remove, or modify a controller endpoint — or change the shape of a request body or response — update the corresponding `.bru` file in `bruno/` (at the repo root). Add a new `.bru` file for new endpoints, and keep mock request bodies in sync with the current schemas.
@@ -23,11 +27,11 @@ src/
 ├── app.service.ts                   # Root sample service
 │
 ├── db/
-│   ├── schema.ts                    # Drizzle table definitions (users, verification_tokens, enums)
+│   ├── schema.ts                    # Drizzle table definitions (users, links, verification_tokens, enums)
 │   └── database.ts                  # Database type export for DI
 │
 └── modules/
-    └── auth/                        # Authentication feature module
+    ├── auth/                        # Authentication feature module
         ├── auth.module.ts               # AuthModule — wires use cases, repos, adapters, MailModule w/ Resend
         ├── domain/                  # Core business rules — no framework dependencies
         │   ├── entities/
@@ -107,8 +111,53 @@ src/
                 ├── refresh-token.store.ts                   # DrizzleRefreshTokenStore — RefreshTokenStore for @nestjs/authentication
                 ├── user.repository.ts                       # UserRepository — Drizzle IUserRepository impl
                 └── verification-token.repository.ts         # VerificationTokenRepository — Drizzle impl
+    │
+    └── url/                         # URL shortening feature module
+        ├── url.module.ts                # UrlModule — wires use cases, repository, controller
+        ├── domain/                  # Core business rules — no framework dependencies
+        │   ├── entities/
+        │   │   └── link.entity.ts   # Link domain entity with factory methods
+        │   └── value-objects/
+        │       ├── url.vo.ts        # Validated HTTP(S) URL
+        │       └── short-code.vo.ts # Base62 encoding from numeric ID
+        │
+        ├── application/             # Use cases, interfaces, DTOs — depends only on domain
+        │   ├── interfaces/
+        │   │   ├── repositories/
+        │   │   │   └── link-repository.interface.ts         # ILinkRepository — abstract persistence contract
+        │   │   └── use-cases/
+        │   │       ├── create-link.usecase.interface.ts     # ICreateLinkUseCase
+        │   │       ├── get-links.usecase.interface.ts       # IGetLinksUseCase
+        │   │       ├── get-link-by-id.usecase.interface.ts  # IGetLinkByIdUseCase
+        │   │       ├── activate-link.usecase.interface.ts   # IActivateLinkUseCase
+        │   │       ├── deactivate-link.usecase.interface.ts # IDeactivateLinkUseCase
+        │   │       └── delete-link.usecase.interface.ts     # IDeleteLinkUseCase
+        │   ├── dtos/
+        │   │   ├── create-link.dto.ts       # CreateLinkInput, CreateLinkOutput
+        │   │   ├── get-links.dto.ts         # GetLinksInput, GetLinksOutput, LinkItemOutput
+        │   │   ├── get-link-by-id.dto.ts    # GetLinkByIdInput, LinkDetailOutput
+        │   │   ├── update-link-status.dto.ts # UpdateLinkStatusInput, UpdateLinkStatusOutput
+        │   │   └── delete-link.dto.ts       # DeleteLinkInput
+        │   └── use-cases/
+        │       ├── create-link.usecase.ts       # CreateLinkUseCase — validate URL, persist, return short code
+        │       ├── get-links.usecase.ts         # GetLinksUseCase — paginated list with filters
+        │       ├── get-link-by-id.usecase.ts    # GetLinkByIdUseCase — single link details
+        │       ├── activate-link.usecase.ts     # ActivateLinkUseCase — reactivate a link
+        │       ├── deactivate-link.usecase.ts   # DeactivateLinkUseCase — stop a link from resolving
+        │       └── delete-link.usecase.ts       # DeleteLinkUseCase — soft-delete a link
+        │
+        ├── presentation/             # HTTP layer — controllers, Zod request schemas
+        │   ├── url.controller.ts            # UrlController — all URL CRUD endpoints
+        │   └── schemas/
+        │       ├── create-link.schema.ts    # Zod schema for POST /api/urls
+        │       ├── get-links.schema.ts      # Zod schema for GET /api/urls query params
+        │       └── link-id.schema.ts        # Zod schema for :id param validation
+        │
+        └── infrastructure/          # External system implementations
+            └── persistence/
+                └── link.repository.ts       # LinkRepository — Drizzle ILinkRepository impl
 ```
 
-> **Note:** Files yet to be created: Google OAuth use cases + controllers.
+> **Note:** Files yet to be created: Google OAuth use cases + controllers, redirect module (GET /:shortCode).
 
 > **Maintenance:** When you create, move, or delete a file under `src/`, update the project structure tree above to reflect the change.

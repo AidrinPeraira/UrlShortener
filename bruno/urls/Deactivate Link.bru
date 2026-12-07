@@ -1,0 +1,15 @@
+meta {
+  name: Deactivate Link
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/urls/1/deactivate
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

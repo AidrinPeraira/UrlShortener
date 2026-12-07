@@ -1,0 +1,21 @@
+meta {
+  name: Create Link
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/urls
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "longUrl": "https://example.com/very/long/path/to/some/resource"
+  }
+}
