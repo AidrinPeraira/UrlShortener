@@ -5,6 +5,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { AppService } from './app.service.js';
         return { db };
       },
     }),
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -24,6 +24,7 @@ src/
 │
 └── modules/
     └── auth/                        # Authentication feature module
+        ├── auth.module.ts               # AuthModule — wires use cases, repos, adapters, MailModule w/ Resend
         ├── domain/                  # Core business rules — no framework dependencies
         │   ├── entities/
         │   │   └── user.entity.ts   # User domain entity with factory methods
@@ -52,13 +53,25 @@ src/
         │       ├── verify-otp.usecase.ts        # VerifyOtpUseCase — verify OTP, mark email verified
         │       └── resend-otp.usecase.ts        # ResendOtpUseCase — regenerate and resend OTP
         │
+        ├── presentation/             # HTTP layer — controllers, Zod request schemas
+        │   ├── auth.controller.ts           # AuthController — signup, verify-otp, resend-otp
+        │   └── schemas/
+        │       ├── signup.schema.ts         # Zod schema for POST /api/auth/signup
+        │       ├── verify-otp.schema.ts     # Zod schema for POST /api/auth/verify-otp
+        │       └── resend-otp.schema.ts     # Zod schema for POST /api/auth/resend-otp
+        │
         └── infrastructure/          # External system implementations
             ├── adapters/
-            │   └── hasher.service.ts            # PasswordHasherService — bcrypt IHasherService impl
+            │   ├── hasher.service.ts            # HasherService — bcrypt + SHA-256 IHasherService impl
+            │   └── mailer.service.ts            # MailerService — @nestjs/mail IMailerService adapter
+            ├── mail/
+            │   ├── verification.mail.ts         # VerificationMail — OTP email Mailable
+            │   └── password-reset.mail.ts       # PasswordResetMail — password reset Mailable
             └── persistence/
-                └── user.repository.ts           # UserRepository — Drizzle IUserRepository impl
+                ├── user.repository.ts                       # UserRepository — Drizzle IUserRepository impl
+                └── verification-token.repository.ts         # VerificationTokenRepository — Drizzle impl
 ```
 
-> **Note:** Files yet to be created as the signup flow progresses: use cases (`application/use-cases/`), DTOs (`application/dtos/`), Drizzle schemas and implementations (`infrastructure/`), controllers (`presentation/`), and the auth module.
+> **Note:** Files yet to be created as the auth flow progresses: login, logout, forgot-password, reset-password, change-password, refresh, and Google OAuth use cases + controllers.
 
 > **Maintenance:** When you create, move, or delete a file under `src/`, update the project structure tree above to reflect the change.

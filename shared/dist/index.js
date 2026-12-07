@@ -14,8 +14,18 @@ var TokenType = /* @__PURE__ */ ((TokenType2) => {
   TokenType2["PASSWORD_RESET"] = "password_reset";
   return TokenType2;
 })(TokenType || {});
+
+// src/types/api-types.ts
+function ok(message, payload) {
+  return payload === void 0 ? { success: true, message } : { success: true, message, payload };
+}
+function fail(message) {
+  return { success: false, message };
+}
 export {
   AccountStatus,
   AuthProvider,
-  TokenType
+  TokenType,
+  fail,
+  ok
 };
